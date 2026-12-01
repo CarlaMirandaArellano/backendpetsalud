@@ -290,7 +290,7 @@ class UsuarioServiceImplTest {
                 IllegalArgumentException.class, () -> usuarioService.cambiarRol(usuarioId, null));
 
         // Assert
-        assertEquals("Debe indicar un rol: CLIENTE, EMPLEADO o GERENTE", error.getMessage());
+        assertEquals("Debe indicar un rol: CLIENTE, EMPLEADO, VETERINARIO o GERENTE", error.getMessage());
         verifyNoInteractions(usuarioRepository);
     }
 

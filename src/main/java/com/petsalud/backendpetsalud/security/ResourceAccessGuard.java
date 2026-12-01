@@ -58,6 +58,11 @@ public class ResourceAccessGuard {
                 .anyMatch(authority -> authority.getAuthority().equals("ROLE_EMPLEADO"));
     }
 
+    public boolean isVeterinario() {
+        return currentAuthentication().getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equals("ROLE_VETERINARIO"));
+    }
+
     public Long currentUserId() {
         return usuarioRepository.findByEmail(currentAuthentication().getName())
                 .map(Usuario::getId)

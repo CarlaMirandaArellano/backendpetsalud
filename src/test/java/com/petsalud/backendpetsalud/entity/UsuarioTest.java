@@ -1,5 +1,8 @@
 package com.petsalud.backendpetsalud.entity;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.exc.InvalidFormatException;
+import com.petsalud.backendpetsalud.dto.CambioRolRequest;
 import jakarta.persistence.Column;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
@@ -24,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Semana 5 - Pruebas de la entidad Usuario: datos obligatorios, roles y relacion con mascotas.
- * Roles del sistema: CLIENTE, EMPLEADO (veterinarios y atencion) y GERENTE (administracion).
+ * Roles del sistema: CLIENTE, EMPLEADO (atencion), VETERINARIO y GERENTE (administracion).
  */
 @DisplayName("Entidad Usuario")
 class UsuarioTest {
@@ -127,16 +130,33 @@ class UsuarioTest {
     }
 
     @Test
-    @DisplayName("El sistema tiene exactamente los roles CLIENTE, EMPLEADO y GERENTE")
-    void existenSoloTresRoles() {
-        assertEquals(List.of(Rol.CLIENTE, Rol.EMPLEADO, Rol.GERENTE), List.of(Rol.values()));
+    @DisplayName("El sistema tiene los roles CLIENTE, EMPLEADO, VETERINARIO y GERENTE")
+    void existenLosRolesDelSistema() {
+        assertEquals(List.of(Rol.CLIENTE, Rol.EMPLEADO, Rol.VETERINARIO, Rol.GERENTE), List.of(Rol.values()));
     }
 
-    @ParameterizedTest(name = "Rol invalido: \"{0}\"")
-    @ValueSource(strings = {"VETERINARIO", "ADMIN", "SUPERADMIN", "cliente", ""})
-    @DisplayName("Un rol fuera de la lista es rechazado")
+    /*
+     * Las dos pruebas siguientes usan la entrada real del sistema: el JSON que recibe
+     * PUT /api/usuarios/{id}/rol (CambioRolRequest), no Rol.valueOf directamente.
+     */
+    private static final ObjectMapper JSON = new ObjectMapper();
+
+    @Test
+    @DisplayName("El JSON de cambio de rol acepta VETERINARIO")
+    void jsonDeCambioDeRolAceptaVeterinario() throws Exception {
+        // Act
+        CambioRolRequest request = JSON.readValue("{\"rol\":\"VETERINARIO\"}", CambioRolRequest.class);
+
+        // Assert
+        assertEquals(Rol.VETERINARIO, request.rol());
+    }
+
+    @ParameterizedTest(name = "Rol invalido en el JSON: \"{0}\"")
+    @ValueSource(strings = {"ADMIN", "SUPERADMIN", "cliente", "VETERINARIOS"})
+    @DisplayName("El JSON de cambio de rol rechaza un rol fuera de la lista")
     void rechazaRolInvalido(String rolTexto) {
-        assertThrows(IllegalArgumentException.class, () -> Rol.valueOf(rolTexto));
+        String json = "{\"rol\":\"" + rolTexto + "\"}";
+        assertThrows(InvalidFormatException.class, () -> JSON.readValue(json, CambioRolRequest.class));
     }
 
     // ---------- Relacion usuario - mascota ----------

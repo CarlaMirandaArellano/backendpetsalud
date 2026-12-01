@@ -21,7 +21,7 @@ public class CitaController {
     private ResourceAccessGuard accessGuard;
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('CLIENTE', 'EMPLEADO', 'GERENTE')")
+    @PreAuthorize("hasAnyRole('CLIENTE', 'EMPLEADO', 'VETERINARIO', 'GERENTE')")
     public ResponseEntity<Cita> agendarCita(
             @RequestParam Long mascotaId,
             @RequestParam Long veterinarioId,
@@ -34,7 +34,7 @@ public class CitaController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('CLIENTE', 'EMPLEADO', 'GERENTE')")
+    @PreAuthorize("hasAnyRole('CLIENTE', 'EMPLEADO', 'VETERINARIO', 'GERENTE')")
     public ResponseEntity<Cita> obtenerCitaPorId(@PathVariable Long id) {
         accessGuard.requireCitaAccess(id);
         return citaService.obtenerCitaPorId(id)
@@ -43,14 +43,14 @@ public class CitaController {
     }
 
     @PutMapping("/{id}/estado")
-    @PreAuthorize("hasAnyRole('EMPLEADO', 'GERENTE')")
+    @PreAuthorize("hasAnyRole('EMPLEADO', 'VETERINARIO', 'GERENTE')")
     public ResponseEntity<Cita> actualizarEstadoCita(@PathVariable Long id, @RequestParam String estado) {
         Cita citaActualizada = citaService.actualizarEstadoCita(id, estado);
         return ResponseEntity.ok(citaActualizada);
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('CLIENTE', 'EMPLEADO', 'GERENTE')")
+    @PreAuthorize("hasAnyRole('CLIENTE', 'EMPLEADO', 'VETERINARIO', 'GERENTE')")
     public ResponseEntity<Void> cancelarCita(@PathVariable Long id) {
         accessGuard.requireCitaAccess(id);
         citaService.cancelarCita(id);
@@ -58,7 +58,7 @@ public class CitaController {
     }
 
     @GetMapping("/mascota/{mascotaId}")
-    @PreAuthorize("hasAnyRole('CLIENTE', 'EMPLEADO', 'GERENTE')")
+    @PreAuthorize("hasAnyRole('CLIENTE', 'EMPLEADO', 'VETERINARIO', 'GERENTE')")
     public ResponseEntity<List<Cita>> listarCitasPorMascota(@PathVariable Long mascotaId) {
         accessGuard.requireMascotaAccess(mascotaId);
         List<Cita> citas = citaService.listarCitasPorMascota(mascotaId);
@@ -66,14 +66,14 @@ public class CitaController {
     }
 
     @GetMapping("/veterinario/{veterinarioId}")
-    @PreAuthorize("hasAnyRole('EMPLEADO', 'GERENTE')")
+    @PreAuthorize("hasAnyRole('EMPLEADO', 'VETERINARIO', 'GERENTE')")
     public ResponseEntity<List<Cita>> listarCitasPorVeterinario(@PathVariable Long veterinarioId) {
         List<Cita> citas = citaService.listarCitasPorVeterinario(veterinarioId);
         return ResponseEntity.ok(citas);
     }
 
     @GetMapping("/entre-fechas")
-    @PreAuthorize("hasAnyRole('EMPLEADO', 'GERENTE')")
+    @PreAuthorize("hasAnyRole('EMPLEADO', 'VETERINARIO', 'GERENTE')")
     public ResponseEntity<List<Cita>> listarCitasEntreFechas(
             @RequestParam String inicio,
             @RequestParam String fin) {

@@ -1,6 +1,7 @@
 package com.petsalud.backendpetsalud.service;
 
 import com.petsalud.backendpetsalud.entity.Mascota;
+import com.petsalud.backendpetsalud.entity.Rol;
 import com.petsalud.backendpetsalud.entity.Usuario;
 import com.petsalud.backendpetsalud.repository.MascotaRepository;
 import com.petsalud.backendpetsalud.repository.UsuarioRepository;
@@ -22,8 +23,15 @@ public class MascotaServiceImpl implements MascotaService {
 
     @Override
     public Mascota registrarMascota(Mascota mascota, Long propietarioId) {
+        if (mascota == null || !tieneTexto(mascota.getNombre()) || !tieneTexto(mascota.getEspecie())) {
+            throw new IllegalArgumentException("La mascota debe tener nombre y especie");
+        }
+
         Usuario propietario = usuarioRepository.findById(propietarioId)
                 .orElseThrow(() -> new IllegalArgumentException("Propietario no encontrado"));
+        if (propietario.getRol() != Rol.CLIENTE) {
+            throw new IllegalArgumentException("El propietario de una mascota debe tener rol CLIENTE");
+        }
 
         mascota.setPropietario(propietario);
         return mascotaRepository.save(mascota);
@@ -54,5 +62,9 @@ public class MascotaServiceImpl implements MascotaService {
     @Override
     public List<Mascota> listarMascotasPorPropietario(Long propietarioId) {
         return mascotaRepository.findByPropietarioId(propietarioId);
+    }
+
+    private static boolean tieneTexto(String valor) {
+        return valor != null && !valor.isBlank();
     }
 }

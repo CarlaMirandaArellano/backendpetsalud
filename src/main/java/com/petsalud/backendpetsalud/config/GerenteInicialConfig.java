@@ -15,7 +15,7 @@ import org.springframework.util.StringUtils;
 /**
  * Crea la primera cuenta GERENTE al iniciar, solo si se definieron las variables de entorno
  * GERENTE_EMAIL y GERENTE_PASSWORD y la cuenta aún no existe. Así ninguna credencial queda en el código.
- * Desde esa cuenta se asignan los roles EMPLEADO y GERENTE con PUT /api/usuarios/{id}/rol.
+ * Desde esa cuenta se asignan los roles EMPLEADO, VETERINARIO y GERENTE con PUT /api/usuarios/{id}/rol.
  */
 @Configuration
 public class GerenteInicialConfig {

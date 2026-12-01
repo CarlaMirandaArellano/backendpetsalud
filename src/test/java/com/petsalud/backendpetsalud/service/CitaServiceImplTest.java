@@ -35,7 +35,7 @@ import static org.mockito.Mockito.when;
 /**
  * Semana 5 - Pruebas de la logica de negocio de Cita (CitaServiceImpl).
  * Los repositorios se simulan con Mockito; no se usa base de datos.
- * En este sistema el veterinario es un usuario con rol EMPLEADO (ver README).
+ * El veterinario que atiende la cita es un usuario con rol VETERINARIO (ver README).
  */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("CitaServiceImpl")
@@ -69,7 +69,7 @@ class CitaServiceImplTest {
         veterinario = Usuario.builder()
                 .id(2L).email("dr.soto@petsalud.cl").password("hash")
                 .nombre("Pedro").apellido("Soto").direccion("Clinica Central")
-                .rol(Rol.EMPLEADO)
+                .rol(Rol.VETERINARIO)
                 .build();
 
         mascota = Mascota.builder()
@@ -85,9 +85,13 @@ class CitaServiceImplTest {
         when(usuarioRepository.findById(2L)).thenReturn(Optional.of(veterinario));
     }
 
-    /** Stub de la agenda del veterinario (lenient: no todas las pruebas llegan a consultarla). */
-    private void agendaDelVeterinario(List<Cita> citas) {
-        lenient().when(citaRepository.findByVeterinarioId(2L)).thenReturn(citas);
+    /**
+     * Simula la respuesta de la base de datos a la consulta de disponibilidad
+     * (lenient: no todas las pruebas llegan a consultarla).
+     */
+    private void horarioDelVeterinarioOcupado(boolean ocupado) {
+        lenient().when(citaRepository.existsByVeterinarioIdAndFechaHoraAndEstadoNotIgnoreCase(2L, fechaHora, "Cancelada"))
+                .thenReturn(ocupado);
     }
 
     @Nested
@@ -99,7 +103,7 @@ class CitaServiceImplTest {
         void agendaCitaValidaConEstadoInicialAgendada() {
             // Arrange
             mascotaYVeterinarioExisten();
-            agendaDelVeterinario(List.of());
+            horarioDelVeterinarioOcupado(false);
             when(citaRepository.save(any(Cita.class))).thenAnswer(invocation -> {
                 Cita c = invocation.getArgument(0);
                 c.setId(100L);
@@ -123,11 +127,8 @@ class CitaServiceImplTest {
         void rechazaCitaEnHorarioOcupado() {
             // Arrange
             mascotaYVeterinarioExisten();
-            Cita citaExistente = Cita.builder()
-                    .id(50L).fechaHora(fechaHora).estado("Agendada")
-                    .veterinario(veterinario)
-                    .build();
-            agendaDelVeterinario(List.of(citaExistente));
+            // La base de datos informa que ya existe una cita no cancelada en ese horario
+            horarioDelVeterinarioOcupado(true);
 
             // Act
             IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
@@ -143,11 +144,8 @@ class CitaServiceImplTest {
         void permiteHorarioDeCitaCancelada() {
             // Arrange
             mascotaYVeterinarioExisten();
-            Cita citaCancelada = Cita.builder()
-                    .id(51L).fechaHora(fechaHora).estado("Cancelada")
-                    .veterinario(veterinario)
-                    .build();
-            agendaDelVeterinario(List.of(citaCancelada));
+            // La única cita en ese horario está cancelada, por lo que la consulta (que excluye "Cancelada") no la cuenta
+            horarioDelVeterinarioOcupado(false);
             when(citaRepository.save(any(Cita.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
             // Act
@@ -155,6 +153,7 @@ class CitaServiceImplTest {
 
             // Assert
             assertEquals("Agendada", cita.getEstado());
+            verify(citaRepository).existsByVeterinarioIdAndFechaHoraAndEstadoNotIgnoreCase(2L, fechaHora, "Cancelada");
             verify(citaRepository).save(any(Cita.class));
         }
 
@@ -199,7 +198,7 @@ class CitaServiceImplTest {
         void citaQuedaAsignadaAlVeterinarioCorrecto() {
             // Arrange
             mascotaYVeterinarioExisten();
-            agendaDelVeterinario(List.of());
+            horarioDelVeterinarioOcupado(false);
             when(citaRepository.save(any(Cita.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
             // Act
@@ -211,13 +210,13 @@ class CitaServiceImplTest {
             Cita guardada = captor.getValue();
             assertSame(veterinario, guardada.getVeterinario());
             assertEquals(2L, guardada.getVeterinario().getId());
-            assertEquals(Rol.EMPLEADO, guardada.getVeterinario().getRol());
+            assertEquals(Rol.VETERINARIO, guardada.getVeterinario().getRol());
             assertSame(mascota, guardada.getMascota());
         }
 
         @Test
         @DisplayName("No permite asignar como veterinario a un usuario CLIENTE")
-        void rechazaVeterinarioQueNoEsEmpleado() {
+        void rechazaVeterinarioQueEsCliente() {
             // Arrange
             Usuario otroCliente = Usuario.builder().id(3L).email("otro@petsalud.cl")
                     .nombre("Luis").rol(Rol.CLIENTE).build();
@@ -229,7 +228,25 @@ class CitaServiceImplTest {
                     () -> citaService.agendarCita(10L, 3L, fechaHora, "Control"));
 
             // Assert
-            assertTrue(ex.getMessage().contains("EMPLEADO"));
+            assertTrue(ex.getMessage().contains("VETERINARIO"));
+            verify(citaRepository, never()).save(any());
+        }
+
+        @Test
+        @DisplayName("No permite asignar la cita a un EMPLEADO que no es veterinario (ej. recepcionista)")
+        void rechazaEmpleadoQueNoEsVeterinario() {
+            // Arrange
+            Usuario recepcionista = Usuario.builder().id(4L).email("recepcion@petsalud.cl")
+                    .nombre("Marta").rol(Rol.EMPLEADO).build();
+            when(mascotaRepository.findById(10L)).thenReturn(Optional.of(mascota));
+            when(usuarioRepository.findById(4L)).thenReturn(Optional.of(recepcionista));
+
+            // Act
+            IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                    () -> citaService.agendarCita(10L, 4L, fechaHora, "Control"));
+
+            // Assert
+            assertEquals("La cita debe ser atendida por un usuario con rol VETERINARIO", ex.getMessage());
             verify(citaRepository, never()).save(any());
         }
 
@@ -238,7 +255,7 @@ class CitaServiceImplTest {
         void mascotaDeLaCitaTienePropietarioRegistrado() {
             // Arrange
             mascotaYVeterinarioExisten();
-            agendaDelVeterinario(List.of());
+            horarioDelVeterinarioOcupado(false);
             when(citaRepository.save(any(Cita.class))).thenAnswer(invocation -> invocation.getArgument(0));
             when(usuarioRepository.existsById(1L)).thenReturn(true);
 

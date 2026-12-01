@@ -20,12 +20,12 @@ public class ExpedienteMedicoController {
     private ResourceAccessGuard accessGuard;
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('EMPLEADO', 'GERENTE')")
+    @PreAuthorize("hasAnyRole('VETERINARIO', 'GERENTE')")
     public ResponseEntity<ExpedienteMedico> agregarRegistro(
             @RequestParam Long mascotaId,
             @RequestParam Long veterinarioId,
             @RequestBody ExpedienteMedico registro) {
-        Long authorId = accessGuard.isEmpleado() ? accessGuard.currentUserId() : veterinarioId;
+        Long authorId = accessGuard.isVeterinario() ? accessGuard.currentUserId() : veterinarioId;
         registro.setId(null);
         registro.setMascota(null);
         registro.setVeterinario(null);
@@ -34,7 +34,7 @@ public class ExpedienteMedicoController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('EMPLEADO', 'GERENTE')")
+    @PreAuthorize("hasAnyRole('EMPLEADO', 'VETERINARIO', 'GERENTE')")
     public ResponseEntity<ExpedienteMedico> obtenerRegistroPorId(@PathVariable Long id) {
         return expedienteMedicoService.obtenerRegistroPorId(id)
                 .map(ResponseEntity::ok)
@@ -42,14 +42,14 @@ public class ExpedienteMedicoController {
     }
 
     @GetMapping("/mascota/{mascotaId}")
-    @PreAuthorize("hasAnyRole('EMPLEADO', 'GERENTE')")
+    @PreAuthorize("hasAnyRole('EMPLEADO', 'VETERINARIO', 'GERENTE')")
     public ResponseEntity<List<ExpedienteMedico>> listarRegistrosPorMascota(@PathVariable Long mascotaId) {
         List<ExpedienteMedico> registros = expedienteMedicoService.listarRegistrosPorMascota(mascotaId);
         return ResponseEntity.ok(registros);
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('EMPLEADO', 'GERENTE')")
+    @PreAuthorize("hasAnyRole('VETERINARIO', 'GERENTE')")
     public ResponseEntity<Void> eliminarRegistro(@PathVariable Long id) {
         expedienteMedicoService.eliminarRegistro(id);
         return ResponseEntity.noContent().build();
