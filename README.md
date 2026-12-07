@@ -36,8 +36,6 @@ export GERENTE_EMAIL=gerente@petsalud.cl GERENTE_PASSWORD=ClaveGerente123
 Todas las demás rutas `/api/**` exigen el encabezado `Authorization: Bearer <token>`.
 
 ## Documentación OpenAPI / Swagger
-<<<<<<< Updated upstream
-=======
 
 La especificación OpenAPI se genera a partir de los controladores y sus anotaciones. Inicia el backend con la configuración de base de datos y JWT indicada arriba y abre:
 
@@ -65,35 +63,8 @@ En Postman, importa `openapi.json` desde **Import > File**. También puedes abri
 | Proveedores | Completo | Sin acceso | Consulta | Sin acceso |
 | Ventas | Completo | Sin acceso | Consultar y registrar | Consultar solo las suyas; sin registrar |
 | Notificaciones / Recompensas | Completo | Sin acceso | Sin acceso | Solo las suyas |
->>>>>>> Stashed changes
 
-La especificación OpenAPI se genera a partir de los controladores y sus anotaciones. Inicia el backend con la configuración de base de datos y JWT indicada arriba y abre:
-
-- Swagger UI: `http://localhost:8080/swagger-ui.html`
-- Especificación OpenAPI en JSON: `http://localhost:8080/v3/api-docs`
-
-En Swagger UI, usa **Authorize** y pega el token obtenido desde `POST /api/auth/login` (sin agregar manualmente el prefijo `Bearer`; Swagger lo incorpora). Las rutas de documentación son públicas; los endpoints `/api/**` mantienen la autenticación y autorización por rol existentes.
-
-Para descargar el JSON y usarlo como definición en Postman:
-
-```powershell
-Invoke-WebRequest http://localhost:8080/v3/api-docs -OutFile openapi.json
-```
-
-En Postman, importa `openapi.json` desde **Import > File**. También puedes abrir la URL del JSON desde **Import > Link** mientras el backend está en ejecución. Luego autentícate con `/api/auth/login` y envía el JWT en las operaciones protegidas.
-
-## Matriz de roles
-| Recurso | GERENTE | EMPLEADO | CLIENTE |
-|---|---|---|---|
-| Usuarios | Listar, eliminar, cambiar rol | Sin acceso | Ver y editar su perfil |
-| Mascotas / Citas | Completo | Toda la clínica | Solo las suyas |
-| Expedientes médicos | Completo | Crear, ver, eliminar | Sin acceso |
-| Productos | Completo | Consulta y stock bajo | Consulta |
-| Proveedores | Completo | Consulta | Sin acceso |
-| Ventas | Completo | Consultar y registrar | Consultar solo las suyas; sin registrar |
-| Notificaciones / Recompensas | Completo | Sin acceso | Solo las suyas |
-
-Para dar el rol EMPLEADO o GERENTE: `PUT /api/usuarios/{id}/rol` con `{"rol":"EMPLEADO"}` (solo GERENTE).
+Para dar el rol EMPLEADO, VETERINARIO o GERENTE: `PUT /api/usuarios/{id}/rol` con `{"rol":"VETERINARIO"}` (solo GERENTE).
 
 ## Pruebas rápidas en Postman
 1. `POST /api/auth/registro` con `{"email":"ana@petsalud.cl","password":"Clave1234","nombre":"Ana","apellido":"Pérez","direccion":"Calle 123"}` → 201

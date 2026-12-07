@@ -68,10 +68,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         // Documentación interactiva y especificación OpenAPI
-<<<<<<< Updated upstream
                         // Permite a cualquiera acceder a la documentación Swagger y OpenAPI sin autenticación.
-=======
->>>>>>> Stashed changes
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         // Públicos: registro e inicio de sesión
                         .requestMatchers(HttpMethod.POST, "/api/auth/registro", "/api/auth/login").permitAll()

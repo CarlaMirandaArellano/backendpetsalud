@@ -7,20 +7,12 @@ import com.petsalud.backendpetsalud.security.ResourceAccessGuard;
 import com.petsalud.backendpetsalud.service.UsuarioService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-<<<<<<< Updated upstream
-=======
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.ExampleObject;
->>>>>>> Stashed changes
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
-<<<<<<< Updated upstream
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
-=======
->>>>>>> Stashed changes
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -102,13 +94,8 @@ public class UsuarioController {
     public ResponseEntity<UsuarioResponse> cambiarRol(
             @Parameter(description = "Identificador del usuario.", example = "1") @PathVariable Long id,
             @io.swagger.v3.oas.annotations.parameters.RequestBody(
-<<<<<<< Updated upstream
-                    description = "Rol nuevo: CLIENTE, EMPLEADO o GERENTE.",
-                    content = @Content(examples = @ExampleObject(value = "{\"rol\":\"EMPLEADO\"}"))
-=======
                     description = "Rol nuevo: CLIENTE, EMPLEADO, VETERINARIO o GERENTE.",
                     content = @Content(examples = @ExampleObject(value = "{\"rol\":\"VETERINARIO\"}"))
->>>>>>> Stashed changes
             )
             @RequestBody CambioRolRequest request) {
         Usuario actualizado = usuarioService.cambiarRol(id, request.rol());
