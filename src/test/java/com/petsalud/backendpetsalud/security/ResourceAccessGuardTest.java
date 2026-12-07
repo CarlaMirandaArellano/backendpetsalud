@@ -22,6 +22,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -69,6 +70,19 @@ class ResourceAccessGuardTest {
         // Assert
         assertDoesNotThrow(() -> accessGuard.requireUserAccess(10L));
         assertThrows(AccessDeniedException.class, () -> accessGuard.requireUserAccess(11L));
+    }
+
+    @Test
+    void reconoceElRolVeterinario() {
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(
+                        "veterinario@petsalud.cl",
+                        "password",
+                        List.of(new SimpleGrantedAuthority("ROLE_VETERINARIO"))
+                )
+        );
+
+        assertTrue(accessGuard.isVeterinario());
     }
 
     @Test
