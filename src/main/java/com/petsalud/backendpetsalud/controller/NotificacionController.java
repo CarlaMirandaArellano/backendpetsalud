@@ -3,6 +3,14 @@ package com.petsalud.backendpetsalud.controller;
 import com.petsalud.backendpetsalud.entity.Notificacion;
 import com.petsalud.backendpetsalud.security.ResourceAccessGuard;
 import com.petsalud.backendpetsalud.service.NotificacionService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -11,6 +19,13 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/notificaciones")
+@Tag(name = "Notificaciones", description = "Envío, consulta y administración de notificaciones de usuarios.")
+@SecurityRequirement(name = "bearerAuth")
+@ApiResponses({
+        @ApiResponse(responseCode = "400", description = "Datos inválidos o regla de negocio incumplida."),
+        @ApiResponse(responseCode = "401", description = "Falta un token JWT válido."),
+        @ApiResponse(responseCode = "403", description = "El rol o el usuario no tiene acceso a esta notificación.")
+})
 public class NotificacionController {
 
     @Autowired
@@ -21,14 +36,27 @@ public class NotificacionController {
 
     @PostMapping("/usuario/{usuarioId}")
     @PreAuthorize("hasRole('GERENTE')")
-    public ResponseEntity<Notificacion> enviarNotificacion(@PathVariable Long usuarioId, @RequestBody Notificacion notificacion) {
+    @Operation(summary = "Enviar notificación", description = "Crea una notificación para el usuario indicado. Disponible únicamente para GERENTE.")
+    @ApiResponse(responseCode = "200", description = "Notificación creada.")
+    public ResponseEntity<Notificacion> enviarNotificacion(
+            @Parameter(description = "Identificador del usuario destinatario.", example = "1") @PathVariable Long usuarioId,
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(
+                    description = "Mensaje, tipo, fecha y estado de lectura.",
+                    content = @Content(examples = @ExampleObject(value = "{\"mensaje\":\"Control anual próximo\",\"tipo\":\"Recordatorio\",\"fecha\":\"2026-12-10T10:30:00\",\"leida\":false}"))
+            )
+            @RequestBody Notificacion notificacion) {
         Notificacion nuevaNotificacion = notificacionService.enviarNotificacion(usuarioId, notificacion);
         return ResponseEntity.ok(nuevaNotificacion);
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('CLIENTE', 'GERENTE')")
-    public ResponseEntity<Notificacion> obtenerNotificacionPorId(@PathVariable Long id) {
+    @Operation(summary = "Obtener notificación", description = "Consulta una notificación; CLIENTE solo puede consultar las propias.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Notificación encontrada."),
+            @ApiResponse(responseCode = "404", description = "No existe una notificación con ese identificador.")
+    })
+    public ResponseEntity<Notificacion> obtenerNotificacionPorId(@Parameter(description = "Identificador de la notificación.", example = "1") @PathVariable Long id) {
         accessGuard.requireNotificacionAccess(id);
         return notificacionService.obtenerNotificacionPorId(id)
                 .map(ResponseEntity::ok)
@@ -37,7 +65,9 @@ public class NotificacionController {
 
     @GetMapping("/usuario/{usuarioId}")
     @PreAuthorize("hasAnyRole('CLIENTE', 'GERENTE')")
-    public ResponseEntity<List<Notificacion>> listarNotificacionesPorUsuario(@PathVariable Long usuarioId) {
+    @Operation(summary = "Listar notificaciones de usuario", description = "CLIENTE solo puede consultar su propia bandeja.")
+    @ApiResponse(responseCode = "200", description = "Listado de notificaciones.")
+    public ResponseEntity<List<Notificacion>> listarNotificacionesPorUsuario(@Parameter(description = "Identificador del usuario.", example = "1") @PathVariable Long usuarioId) {
         accessGuard.requireUserAccess(usuarioId);
         Long targetUserId = accessGuard.isCliente() ? accessGuard.currentUserId() : usuarioId;
         List<Notificacion> notificaciones = notificacionService.listarNotificacionesPorUsuario(targetUserId);
@@ -46,7 +76,9 @@ public class NotificacionController {
 
     @GetMapping("/usuario/{usuarioId}/no-leidas")
     @PreAuthorize("hasAnyRole('CLIENTE', 'GERENTE')")
-    public ResponseEntity<List<Notificacion>> listarNotificacionesNoLeidas(@PathVariable Long usuarioId) {
+    @Operation(summary = "Listar notificaciones no leídas", description = "Devuelve las notificaciones pendientes de lectura del usuario.")
+    @ApiResponse(responseCode = "200", description = "Listado de notificaciones no leídas.")
+    public ResponseEntity<List<Notificacion>> listarNotificacionesNoLeidas(@Parameter(description = "Identificador del usuario.", example = "1") @PathVariable Long usuarioId) {
         accessGuard.requireUserAccess(usuarioId);
         Long targetUserId = accessGuard.isCliente() ? accessGuard.currentUserId() : usuarioId;
         List<Notificacion> notificaciones = notificacionService.listarNotificacionesNoLeidas(targetUserId);
@@ -55,7 +87,9 @@ public class NotificacionController {
 
     @PutMapping("/{id}/leida")
     @PreAuthorize("hasAnyRole('CLIENTE', 'GERENTE')")
-    public ResponseEntity<Void> marcarComoLeida(@PathVariable Long id) {
+    @Operation(summary = "Marcar notificación como leída", description = "Actualiza el estado de lectura de una notificación.")
+    @ApiResponse(responseCode = "204", description = "Notificación marcada como leída.")
+    public ResponseEntity<Void> marcarComoLeida(@Parameter(description = "Identificador de la notificación.", example = "1") @PathVariable Long id) {
         accessGuard.requireNotificacionAccess(id);
         notificacionService.marcarComoLeida(id);
         return ResponseEntity.noContent().build();
@@ -63,7 +97,9 @@ public class NotificacionController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('CLIENTE', 'GERENTE')")
-    public ResponseEntity<Void> eliminarNotificacion(@PathVariable Long id) {
+    @Operation(summary = "Eliminar notificación", description = "Elimina una notificación que el usuario autenticado puede gestionar.")
+    @ApiResponse(responseCode = "204", description = "Notificación eliminada.")
+    public ResponseEntity<Void> eliminarNotificacion(@Parameter(description = "Identificador de la notificación.", example = "1") @PathVariable Long id) {
         accessGuard.requireNotificacionAccess(id);
         notificacionService.eliminarNotificacion(id);
         return ResponseEntity.noContent().build();

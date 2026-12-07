@@ -3,6 +3,14 @@ package com.petsalud.backendpetsalud.controller;
 import com.petsalud.backendpetsalud.entity.Mascota;
 import com.petsalud.backendpetsalud.security.ResourceAccessGuard;
 import com.petsalud.backendpetsalud.service.MascotaService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -11,6 +19,13 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/mascotas")
+@Tag(name = "Mascotas", description = "Gestión de mascotas y consulta de sus perfiles.")
+@SecurityRequirement(name = "bearerAuth")
+@ApiResponses({
+        @ApiResponse(responseCode = "400", description = "Datos inválidos o regla de negocio incumplida."),
+        @ApiResponse(responseCode = "401", description = "Falta un token JWT válido."),
+        @ApiResponse(responseCode = "403", description = "El usuario no tiene acceso a esta mascota.")
+})
 public class MascotaController {
 
     @Autowired
@@ -21,7 +36,16 @@ public class MascotaController {
 
     @PostMapping("/propietario/{propietarioId}")
     @PreAuthorize("hasAnyRole('CLIENTE', 'EMPLEADO', 'GERENTE')")
-    public ResponseEntity<Mascota> registrarMascota(@PathVariable Long propietarioId, @RequestBody Mascota mascota) {
+    @Operation(summary = "Registrar mascota", description = "Crea una mascota asociada al propietario indicado. Para CLIENTE, se usa automáticamente su propio identificador.")
+    @ApiResponse(responseCode = "200", description = "Mascota creada.")
+    @ApiResponse (responseCode = "400", description = "Datos inválidos o regla de negocio incumplida.")
+    public ResponseEntity<Mascota> registrarMascota(
+            @Parameter(description = "Identificador del propietario.", example = "1") @PathVariable Long propietarioId,
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(
+                    description = "Datos de la mascota que se registrará.",
+                    content = @Content(examples = @ExampleObject(value = "{\"nombre\":\"Luna\",\"especie\":\"Perro\",\"raza\":\"Mestiza\",\"fechaNacimiento\":\"2021-06-15\",\"sexo\":\"Hembra\"}"))
+            )
+            @RequestBody Mascota mascota) {
         Long ownerId = accessGuard.isCliente() ? accessGuard.currentUserId() : propietarioId;
         mascota.setId(null);
         mascota.setCitas(null);
@@ -32,7 +56,12 @@ public class MascotaController {
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('CLIENTE', 'EMPLEADO', 'GERENTE')")
-    public ResponseEntity<Mascota> obtenerMascotaPorId(@PathVariable Long id) {
+    @Operation(summary = "Obtener mascota", description = "Busca una mascota por identificador, respetando el acceso de su propietario.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Mascota encontrada."),
+            @ApiResponse(responseCode = "404", description = "No existe una mascota con ese identificador.")
+    })
+    public ResponseEntity<Mascota> obtenerMascotaPorId(@Parameter(description = "Identificador de la mascota.", example = "1") @PathVariable Long id) {
         accessGuard.requireMascotaAccess(id);
         return mascotaService.obtenerMascotaPorId(id)
                 .map(ResponseEntity::ok)
@@ -41,7 +70,14 @@ public class MascotaController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('CLIENTE', 'EMPLEADO', 'GERENTE')")
-    public ResponseEntity<Mascota> actualizarMascota(@PathVariable Long id, @RequestBody Mascota mascota) {
+    @Operation(summary = "Actualizar mascota", description = "Actualiza los datos de una mascota accesible para el usuario autenticado.")
+    @ApiResponse(responseCode = "200", description = "Mascota actualizada.")
+    @ApiResponse (responseCode = "400", description = "Datos inválidos o regla de negocio incumplida.")
+    @ApiResponse (responseCode = "404", description = "No existe una mascota con ese identificador.")
+    public ResponseEntity<Mascota> actualizarMascota(
+            @Parameter(description = "Identificador de la mascota.", example = "1") @PathVariable Long id,
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Datos actualizados de la mascota.")
+            @RequestBody Mascota mascota) {
         accessGuard.requireMascotaAccess(id);
         Mascota mascotaActualizada = mascotaService.actualizarMascota(id, mascota);
         return ResponseEntity.ok(mascotaActualizada);
@@ -49,7 +85,10 @@ public class MascotaController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('CLIENTE', 'EMPLEADO', 'GERENTE')")
-    public ResponseEntity<Void> eliminarMascota(@PathVariable Long id) {
+    @Operation(summary = "Eliminar mascota", description = "Elimina una mascota accesible para el usuario autenticado.")
+    @ApiResponse(responseCode = "204", description = "Mascota eliminada.")
+    @ApiResponse (responseCode = "404", description = "No existe una mascota con ese identificador.")
+    public ResponseEntity<Void> eliminarMascota(@Parameter(description = "Identificador de la mascota.", example = "1") @PathVariable Long id) {
         accessGuard.requireMascotaAccess(id);
         mascotaService.eliminarMascota(id);
         return ResponseEntity.noContent().build();
@@ -57,7 +96,10 @@ public class MascotaController {
 
     @GetMapping("/propietario/{propietarioId}")
     @PreAuthorize("hasAnyRole('CLIENTE', 'EMPLEADO', 'GERENTE')")
-    public ResponseEntity<List<Mascota>> listarMascotasPorPropietario(@PathVariable Long propietarioId) {
+    @Operation(summary = "Listar mascotas por propietario", description = "CLIENTE recibe únicamente sus propias mascotas; EMPLEADO y GERENTE pueden consultar el identificador indicado.")
+    @ApiResponse(responseCode = "200", description = "Listado de mascotas.")
+    @ApiResponse (responseCode = "404", description = "No existe un propietario con ese identificador.")
+    public ResponseEntity<List<Mascota>> listarMascotasPorPropietario(@Parameter(description = "Identificador del propietario.", example = "1") @PathVariable Long propietarioId) {
         Long ownerId = accessGuard.isCliente() ? accessGuard.currentUserId() : propietarioId;
         List<Mascota> mascotas = mascotaService.listarMascotasPorPropietario(ownerId);
         return ResponseEntity.ok(mascotas);

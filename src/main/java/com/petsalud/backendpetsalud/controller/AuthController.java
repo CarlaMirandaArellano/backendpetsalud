@@ -8,6 +8,12 @@ import com.petsalud.backendpetsalud.entity.Usuario;
 import com.petsalud.backendpetsalud.security.JwtUtil;
 import com.petsalud.backendpetsalud.security.UsuarioDetails;
 import com.petsalud.backendpetsalud.service.UsuarioService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -29,6 +35,12 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/auth")
+@Tag(name = "Autenticación", description = "Registro de clientes e inicio de sesión mediante JWT.")
+@ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Operación exitosa."),
+        @ApiResponse(responseCode = "400", description = "Los datos enviados no son válidos."),
+        @ApiResponse(responseCode = "401", description = "Correo o contraseña incorrectos.")
+})
 public class AuthController {
 
     private static final Logger log = LoggerFactory.getLogger(AuthController.class);
@@ -45,6 +57,13 @@ public class AuthController {
     }
 
     @PostMapping("/registro")
+    @Operation(summary = "Registrar cliente", description = "Crea una cuenta nueva con rol CLIENTE y devuelve el perfil creado.")
+    @io.swagger.v3.oas.annotations.parameters.RequestBody(
+            description = "Datos requeridos para crear el perfil de cliente.",
+            content = @Content(examples = @ExampleObject(value = "{\"email\":\"ana@petsalud.cl\",\"password\":\"Clave1234\",\"nombre\":\"Ana\",\"apellido\":\"Pérez\",\"telefono\":\"912345678\",\"direccion\":\"Calle 123\"}"))
+    )
+    @ApiResponse(responseCode = "201", description = "Cuenta creada correctamente.")
+    @ApiResponse (responseCode = "400", description = "Datos inválidos o correo ya registrado.")
     public ResponseEntity<UsuarioResponse> registrar(@RequestBody UsuarioRegistroRequest request) {
         Usuario usuario = Usuario.builder()
                 .email(request.email())
@@ -59,6 +78,13 @@ public class AuthController {
     }
 
     @PostMapping("/login")
+    @Operation(summary = "Iniciar sesión", description = "Valida las credenciales y devuelve un token JWT para las rutas protegidas.")
+    @io.swagger.v3.oas.annotations.parameters.RequestBody(
+            description = "Correo y contraseña registrados.",
+            content = @Content(examples = @ExampleObject(value = "{\"email\":\"ana@petsalud.cl\",\"password\":\"Clave1234\"}"))
+    )
+    @ApiResponse(responseCode = "200", description = "Autenticación correcta; incluye el token Bearer y su vigencia.")
+    @ApiResponse (responseCode = "401", description = "Correo o contraseña incorrectos.")
     public ResponseEntity<AuthResponse> login(@RequestBody LoginRequest request) {
         if (request == null || request.email() == null || request.password() == null) {
             throw new BadCredentialsException("Credenciales incompletas");

@@ -67,6 +67,9 @@ public class SecurityConfig {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        // Documentación interactiva y especificación OpenAPI
+                        // Permite a cualquiera acceder a la documentación Swagger y OpenAPI sin autenticación.
+                        .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         // Públicos: registro e inicio de sesión
                         .requestMatchers(HttpMethod.POST, "/api/auth/registro", "/api/auth/login").permitAll()
                         // Catálogo de productos: cualquier usuario autenticado puede consultarlo

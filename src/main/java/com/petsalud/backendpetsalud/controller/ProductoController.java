@@ -2,6 +2,14 @@ package com.petsalud.backendpetsalud.controller;
 
 import com.petsalud.backendpetsalud.entity.Producto;
 import com.petsalud.backendpetsalud.service.ProductoService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -10,6 +18,13 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/productos")
+@Tag(name = "Productos", description = "Consulta del catálogo y administración de inventario.")
+@SecurityRequirement(name = "bearerAuth")
+@ApiResponses({
+        @ApiResponse(responseCode = "400", description = "Datos inválidos o regla de negocio incumplida."),
+        @ApiResponse(responseCode = "401", description = "Falta un token JWT válido."),
+        @ApiResponse(responseCode = "403", description = "El rol autenticado no tiene permiso para esta operación.")
+})
 public class ProductoController {
 
     @Autowired
@@ -17,14 +32,26 @@ public class ProductoController {
 
     @PostMapping
     @PreAuthorize("hasRole('GERENTE')")
-    public ResponseEntity<Producto> agregarProducto(@RequestBody Producto producto) {
+    @Operation(summary = "Crear producto", description = "Agrega un producto al catálogo. Disponible únicamente para GERENTE.")
+    @ApiResponse(responseCode = "200", description = "Producto creado.")
+    public ResponseEntity<Producto> agregarProducto(
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(
+                    description = "Datos del producto, incluyendo nombre, precio, stock y categoría.",
+                    content = @Content(examples = @ExampleObject(value = "{\"nombre\":\"Alimento premium\",\"descripcion\":\"Alimento para perro adulto\",\"precio\":25990,\"stock\":20,\"categoria\":\"Alimentos\"}"))
+            )
+            @RequestBody Producto producto) {
         Producto nuevoProducto = productoService.agregarProducto(producto);
         return ResponseEntity.ok(nuevoProducto);
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('CLIENTE', 'EMPLEADO', 'GERENTE')")
-    public ResponseEntity<Producto> obtenerProductoPorId(@PathVariable Long id) {
+    @Operation(summary = "Obtener producto", description = "Consulta un producto del catálogo.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Producto encontrado."),
+            @ApiResponse(responseCode = "404", description = "No existe un producto con ese identificador.")
+    })
+    public ResponseEntity<Producto> obtenerProductoPorId(@Parameter(description = "Identificador del producto.", example = "1") @PathVariable Long id) {
         return productoService.obtenerProductoPorId(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
@@ -32,20 +59,29 @@ public class ProductoController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('GERENTE')")
-    public ResponseEntity<Producto> actualizarProducto(@PathVariable Long id, @RequestBody Producto producto) {
+    @Operation(summary = "Actualizar producto", description = "Modifica un producto existente. Disponible únicamente para GERENTE.")
+    @ApiResponse(responseCode = "200", description = "Producto actualizado.")
+    public ResponseEntity<Producto> actualizarProducto(
+            @Parameter(description = "Identificador del producto.", example = "1") @PathVariable Long id,
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Datos actualizados del producto.")
+            @RequestBody Producto producto) {
         Producto productoActualizado = productoService.actualizarProducto(id, producto);
         return ResponseEntity.ok(productoActualizado);
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('GERENTE')")
-    public ResponseEntity<Void> eliminarProducto(@PathVariable Long id) {
+    @Operation(summary = "Eliminar producto", description = "Elimina un producto. Disponible únicamente para GERENTE.")
+    @ApiResponse(responseCode = "204", description = "Producto eliminado.")
+    public ResponseEntity<Void> eliminarProducto(@Parameter(description = "Identificador del producto.", example = "1") @PathVariable Long id) {
         productoService.eliminarProducto(id);
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping
     @PreAuthorize("hasAnyRole('CLIENTE', 'EMPLEADO', 'GERENTE')")
+    @Operation(summary = "Listar productos", description = "Devuelve todos los productos disponibles en el catálogo.")
+    @ApiResponse(responseCode = "200", description = "Listado de productos.")
     public ResponseEntity<List<Producto>> listarProductos() {
         List<Producto> productos = productoService.listarProductos();
         return ResponseEntity.ok(productos);
@@ -53,14 +89,18 @@ public class ProductoController {
 
     @GetMapping("/categoria")
     @PreAuthorize("hasAnyRole('CLIENTE', 'EMPLEADO', 'GERENTE')")
-    public ResponseEntity<List<Producto>> listarProductosPorCategoria(@RequestParam String categoria) {
+    @Operation(summary = "Listar productos por categoría", description = "Filtra los productos por el nombre exacto de su categoría.")
+    @ApiResponse(responseCode = "200", description = "Listado de productos de la categoría.")
+    public ResponseEntity<List<Producto>> listarProductosPorCategoria(@Parameter(description = "Categoría que se consultará.", example = "Alimentos") @RequestParam String categoria) {
         List<Producto> productos = productoService.listarProductosPorCategoria(categoria);
         return ResponseEntity.ok(productos);
     }
 
     @GetMapping("/stock-bajo")
     @PreAuthorize("hasAnyRole('EMPLEADO', 'GERENTE')")
-    public ResponseEntity<List<Producto>> listarProductosConStockBajo(@RequestParam Integer cantidad) {
+    @Operation(summary = "Consultar stock bajo", description = "Lista productos con stock inferior al umbral indicado. Disponible para EMPLEADO y GERENTE.")
+    @ApiResponse(responseCode = "200", description = "Listado de productos bajo el umbral.")
+    public ResponseEntity<List<Producto>> listarProductosConStockBajo(@Parameter(description = "Umbral de unidades para considerar stock bajo.", example = "5") @RequestParam Integer cantidad) {
         List<Producto> productos = productoService.listarProductosConStockBajo(cantidad);
         return ResponseEntity.ok(productos);
     }

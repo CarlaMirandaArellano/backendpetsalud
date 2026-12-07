@@ -35,6 +35,23 @@ export GERENTE_EMAIL=gerente@petsalud.cl GERENTE_PASSWORD=ClaveGerente123
 
 Todas las demás rutas `/api/**` exigen el encabezado `Authorization: Bearer <token>`.
 
+## Documentación OpenAPI / Swagger
+
+La especificación OpenAPI se genera a partir de los controladores y sus anotaciones. Inicia el backend con la configuración de base de datos y JWT indicada arriba y abre:
+
+- Swagger UI: `http://localhost:8080/swagger-ui.html`
+- Especificación OpenAPI en JSON: `http://localhost:8080/v3/api-docs`
+
+En Swagger UI, usa **Authorize** y pega el token obtenido desde `POST /api/auth/login` (sin agregar manualmente el prefijo `Bearer`; Swagger lo incorpora). Las rutas de documentación son públicas; los endpoints `/api/**` mantienen la autenticación y autorización por rol existentes.
+
+Para descargar el JSON y usarlo como definición en Postman:
+
+```powershell
+Invoke-WebRequest http://localhost:8080/v3/api-docs -OutFile openapi.json
+```
+
+En Postman, importa `openapi.json` desde **Import > File**. También puedes abrir la URL del JSON desde **Import > Link** mientras el backend está en ejecución. Luego autentícate con `/api/auth/login` y envía el JWT en las operaciones protegidas.
+
 ## Matriz de roles
 | Recurso | GERENTE | EMPLEADO | CLIENTE |
 |---|---|---|---|

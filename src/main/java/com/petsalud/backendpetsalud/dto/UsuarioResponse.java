@@ -2,7 +2,9 @@ package com.petsalud.backendpetsalud.dto;
 
 import com.petsalud.backendpetsalud.entity.Rol;
 import com.petsalud.backendpetsalud.entity.Usuario;
+import io.swagger.v3.oas.annotations.media.Schema;
 
+@Schema(description = "Perfil público de usuario; no incluye la contraseña.")
 public record UsuarioResponse(
         Long id,
         String email,
