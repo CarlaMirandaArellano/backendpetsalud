@@ -35,10 +35,16 @@ public class MascotaController {
     private ResourceAccessGuard accessGuard;
 
     @PostMapping("/propietario/{propietarioId}")
+<<<<<<< Updated upstream
     @PreAuthorize("hasAnyRole('CLIENTE', 'EMPLEADO', 'GERENTE')")
     @Operation(summary = "Registrar mascota", description = "Crea una mascota asociada al propietario indicado. Para CLIENTE, se usa automáticamente su propio identificador.")
     @ApiResponse(responseCode = "200", description = "Mascota creada.")
     @ApiResponse (responseCode = "400", description = "Datos inválidos o regla de negocio incumplida.")
+=======
+    @PreAuthorize("hasAnyRole('CLIENTE', 'EMPLEADO', 'VETERINARIO', 'GERENTE')")
+    @Operation(summary = "Registrar mascota", description = "Crea una mascota asociada al propietario indicado. Para CLIENTE, se usa automáticamente su propio identificador.")
+    @ApiResponse(responseCode = "200", description = "Mascota creada.")
+>>>>>>> Stashed changes
     public ResponseEntity<Mascota> registrarMascota(
             @Parameter(description = "Identificador del propietario.", example = "1") @PathVariable Long propietarioId,
             @io.swagger.v3.oas.annotations.parameters.RequestBody(
@@ -55,7 +61,11 @@ public class MascotaController {
     }
 
     @GetMapping("/{id}")
+<<<<<<< Updated upstream
     @PreAuthorize("hasAnyRole('CLIENTE', 'EMPLEADO', 'GERENTE')")
+=======
+    @PreAuthorize("hasAnyRole('CLIENTE', 'EMPLEADO', 'VETERINARIO', 'GERENTE')")
+>>>>>>> Stashed changes
     @Operation(summary = "Obtener mascota", description = "Busca una mascota por identificador, respetando el acceso de su propietario.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Mascota encontrada."),
@@ -69,11 +79,17 @@ public class MascotaController {
     }
 
     @PutMapping("/{id}")
+<<<<<<< Updated upstream
     @PreAuthorize("hasAnyRole('CLIENTE', 'EMPLEADO', 'GERENTE')")
     @Operation(summary = "Actualizar mascota", description = "Actualiza los datos de una mascota accesible para el usuario autenticado.")
     @ApiResponse(responseCode = "200", description = "Mascota actualizada.")
     @ApiResponse (responseCode = "400", description = "Datos inválidos o regla de negocio incumplida.")
     @ApiResponse (responseCode = "404", description = "No existe una mascota con ese identificador.")
+=======
+    @PreAuthorize("hasAnyRole('CLIENTE', 'EMPLEADO', 'VETERINARIO', 'GERENTE')")
+    @Operation(summary = "Actualizar mascota", description = "Actualiza los datos de una mascota accesible para el usuario autenticado.")
+    @ApiResponse(responseCode = "200", description = "Mascota actualizada.")
+>>>>>>> Stashed changes
     public ResponseEntity<Mascota> actualizarMascota(
             @Parameter(description = "Identificador de la mascota.", example = "1") @PathVariable Long id,
             @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Datos actualizados de la mascota.")
@@ -84,10 +100,16 @@ public class MascotaController {
     }
 
     @DeleteMapping("/{id}")
+<<<<<<< Updated upstream
     @PreAuthorize("hasAnyRole('CLIENTE', 'EMPLEADO', 'GERENTE')")
     @Operation(summary = "Eliminar mascota", description = "Elimina una mascota accesible para el usuario autenticado.")
     @ApiResponse(responseCode = "204", description = "Mascota eliminada.")
     @ApiResponse (responseCode = "404", description = "No existe una mascota con ese identificador.")
+=======
+    @PreAuthorize("hasAnyRole('CLIENTE', 'EMPLEADO', 'VETERINARIO', 'GERENTE')")
+    @Operation(summary = "Eliminar mascota", description = "Elimina una mascota accesible para el usuario autenticado.")
+    @ApiResponse(responseCode = "204", description = "Mascota eliminada.")
+>>>>>>> Stashed changes
     public ResponseEntity<Void> eliminarMascota(@Parameter(description = "Identificador de la mascota.", example = "1") @PathVariable Long id) {
         accessGuard.requireMascotaAccess(id);
         mascotaService.eliminarMascota(id);
@@ -95,10 +117,16 @@ public class MascotaController {
     }
 
     @GetMapping("/propietario/{propietarioId}")
+<<<<<<< Updated upstream
     @PreAuthorize("hasAnyRole('CLIENTE', 'EMPLEADO', 'GERENTE')")
     @Operation(summary = "Listar mascotas por propietario", description = "CLIENTE recibe únicamente sus propias mascotas; EMPLEADO y GERENTE pueden consultar el identificador indicado.")
     @ApiResponse(responseCode = "200", description = "Listado de mascotas.")
     @ApiResponse (responseCode = "404", description = "No existe un propietario con ese identificador.")
+=======
+    @PreAuthorize("hasAnyRole('CLIENTE', 'EMPLEADO', 'VETERINARIO', 'GERENTE')")
+    @Operation(summary = "Listar mascotas por propietario", description = "CLIENTE recibe únicamente sus propias mascotas; personal veterinario, EMPLEADO y GERENTE pueden consultar el identificador indicado.")
+    @ApiResponse(responseCode = "200", description = "Listado de mascotas.")
+>>>>>>> Stashed changes
     public ResponseEntity<List<Mascota>> listarMascotasPorPropietario(@Parameter(description = "Identificador del propietario.", example = "1") @PathVariable Long propietarioId) {
         Long ownerId = accessGuard.isCliente() ? accessGuard.currentUserId() : propietarioId;
         List<Mascota> mascotas = mascotaService.listarMascotasPorPropietario(ownerId);

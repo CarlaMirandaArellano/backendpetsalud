@@ -24,7 +24,11 @@ import java.util.List;
 @ApiResponses({
         @ApiResponse(responseCode = "400", description = "Datos inválidos o regla de negocio incumplida."),
         @ApiResponse(responseCode = "401", description = "Falta un token JWT válido."),
+<<<<<<< Updated upstream
         @ApiResponse(responseCode = "403", description = "Solo EMPLEADO y GERENTE pueden acceder a expedientes.")
+=======
+        @ApiResponse(responseCode = "403", description = "El rol autenticado no tiene permiso para esta operación.")
+>>>>>>> Stashed changes
 })
 public class ExpedienteMedicoController {
 
@@ -35,8 +39,13 @@ public class ExpedienteMedicoController {
     private ResourceAccessGuard accessGuard;
 
     @PostMapping
+<<<<<<< Updated upstream
     @PreAuthorize("hasAnyRole('EMPLEADO', 'GERENTE')")
     @Operation(summary = "Agregar registro médico", description = "Crea un registro clínico. EMPLEADO queda registrado como veterinario; GERENTE puede indicar el identificador.")
+=======
+    @PreAuthorize("hasAnyRole('VETERINARIO', 'GERENTE')")
+    @Operation(summary = "Agregar registro médico", description = "Crea un registro clínico. VETERINARIO queda registrado como autor; GERENTE puede indicar el identificador.")
+>>>>>>> Stashed changes
     @ApiResponse(responseCode = "200", description = "Registro médico creado.")
     public ResponseEntity<ExpedienteMedico> agregarRegistro(
             @Parameter(description = "Identificador de la mascota.", example = "1") @RequestParam Long mascotaId,
@@ -55,7 +64,11 @@ public class ExpedienteMedicoController {
     }
 
     @GetMapping("/{id}")
+<<<<<<< Updated upstream
     @PreAuthorize("hasAnyRole('EMPLEADO', 'GERENTE')")
+=======
+    @PreAuthorize("hasAnyRole('EMPLEADO', 'VETERINARIO', 'GERENTE')")
+>>>>>>> Stashed changes
     @Operation(summary = "Obtener registro médico", description = "Busca un registro clínico por identificador.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Registro encontrado."),
@@ -68,7 +81,11 @@ public class ExpedienteMedicoController {
     }
 
     @GetMapping("/mascota/{mascotaId}")
+<<<<<<< Updated upstream
     @PreAuthorize("hasAnyRole('EMPLEADO', 'GERENTE')")
+=======
+    @PreAuthorize("hasAnyRole('EMPLEADO', 'VETERINARIO', 'GERENTE')")
+>>>>>>> Stashed changes
     @Operation(summary = "Listar registros médicos de mascota", description = "Devuelve el historial clínico asociado a una mascota.")
     @ApiResponse(responseCode = "200", description = "Listado de registros médicos.")
     public ResponseEntity<List<ExpedienteMedico>> listarRegistrosPorMascota(@Parameter(description = "Identificador de la mascota.", example = "1") @PathVariable Long mascotaId) {
@@ -77,7 +94,11 @@ public class ExpedienteMedicoController {
     }
 
     @DeleteMapping("/{id}")
+<<<<<<< Updated upstream
     @PreAuthorize("hasAnyRole('EMPLEADO', 'GERENTE')")
+=======
+    @PreAuthorize("hasAnyRole('VETERINARIO', 'GERENTE')")
+>>>>>>> Stashed changes
     @Operation(summary = "Eliminar registro médico", description = "Elimina un registro del historial clínico.")
     @ApiResponse(responseCode = "204", description = "Registro médico eliminado.")
     public ResponseEntity<Void> eliminarRegistro(@Parameter(description = "Identificador del expediente.", example = "1") @PathVariable Long id) {

@@ -93,7 +93,10 @@
 			<artifactId>h2</artifactId>
 			<scope>test</scope>
 		</dependency>
+<<<<<<< Updated upstream
 		<!-- Dependencia para la documentación de la API  -->
+=======
+>>>>>>> Stashed changes
 		<dependency>
 			<groupId>org.springdoc</groupId>
 			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>

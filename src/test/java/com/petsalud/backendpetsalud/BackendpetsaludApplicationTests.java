@@ -41,6 +41,10 @@ class BackendpetsaludApplicationTests {
 				.andExpect(jsonPath("$.paths['/api/auth/login'].post.summary").value("Iniciar sesión"))
 				.andExpect(jsonPath("$.paths['/api/citas'].post.security[0].bearerAuth").exists())
 				.andExpect(jsonPath("$.paths['/api/citas'].post.responses['401']").exists())
+<<<<<<< Updated upstream
+=======
+				.andExpect(jsonPath("$.paths['/api/expedientes'].post.summary").value("Agregar registro médico"))
+>>>>>>> Stashed changes
 				.andExpect(jsonPath("$.components.securitySchemes.bearerAuth.scheme").value("bearer"));
 	}
 
