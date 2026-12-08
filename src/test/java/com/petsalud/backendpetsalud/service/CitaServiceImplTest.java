@@ -35,7 +35,7 @@ import static org.mockito.Mockito.when;
 /**
  * Semana 5 - Pruebas de la logica de negocio de Cita (CitaServiceImpl).
  * Los repositorios se simulan con Mockito; no se usa base de datos.
- * En este sistema el veterinario es un usuario con rol EMPLEADO (ver README).
+ * En este sistema el veterinario es un usuario con rol VETERINARIO (ver README).
  */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("CitaServiceImpl")
@@ -69,7 +69,7 @@ class CitaServiceImplTest {
         veterinario = Usuario.builder()
                 .id(2L).email("dr.soto@petsalud.cl").password("hash")
                 .nombre("Pedro").apellido("Soto").direccion("Clinica Central")
-                .rol(Rol.EMPLEADO)
+                .rol(Rol.VETERINARIO)
                 .build();
 
         mascota = Mascota.builder()
@@ -211,13 +211,13 @@ class CitaServiceImplTest {
             Cita guardada = captor.getValue();
             assertSame(veterinario, guardada.getVeterinario());
             assertEquals(2L, guardada.getVeterinario().getId());
-            assertEquals(Rol.EMPLEADO, guardada.getVeterinario().getRol());
+            assertEquals(Rol.VETERINARIO, guardada.getVeterinario().getRol());
             assertSame(mascota, guardada.getMascota());
         }
 
         @Test
         @DisplayName("No permite asignar como veterinario a un usuario CLIENTE")
-        void rechazaVeterinarioQueNoEsEmpleado() {
+        void rechazaClienteComoVeterinario() {
             // Arrange
             Usuario otroCliente = Usuario.builder().id(3L).email("otro@petsalud.cl")
                     .nombre("Luis").rol(Rol.CLIENTE).build();
@@ -229,7 +229,25 @@ class CitaServiceImplTest {
                     () -> citaService.agendarCita(10L, 3L, fechaHora, "Control"));
 
             // Assert
-            assertTrue(ex.getMessage().contains("EMPLEADO"));
+            assertTrue(ex.getMessage().contains("VETERINARIO"));
+            verify(citaRepository, never()).save(any());
+        }
+
+        @Test
+        @DisplayName("No permite asignar como veterinario a un usuario EMPLEADO")
+        void rechazaEmpleadoComoVeterinario() {
+            // Arrange
+            Usuario empleado = Usuario.builder().id(4L).email("recepcion@petsalud.cl")
+                    .nombre("Luis").rol(Rol.EMPLEADO).build();
+            when(mascotaRepository.findById(10L)).thenReturn(Optional.of(mascota));
+            when(usuarioRepository.findById(4L)).thenReturn(Optional.of(empleado));
+
+            // Act
+            IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                    () -> citaService.agendarCita(10L, 4L, fechaHora, "Control"));
+
+            // Assert
+            assertTrue(ex.getMessage().contains("VETERINARIO"));
             verify(citaRepository, never()).save(any());
         }
 

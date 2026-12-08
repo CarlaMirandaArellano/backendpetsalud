@@ -46,7 +46,7 @@ class ExpedienteMedicoServiceImplTest {
     void registraExpedienteCompletoConMascotaYVeterinario() {
         // Arrange
         Mascota mascota = Mascota.builder().id(10L).nombre("Firulais").build();
-        Usuario veterinario = Usuario.builder().id(2L).rol(Rol.EMPLEADO).build();
+        Usuario veterinario = Usuario.builder().id(2L).rol(Rol.VETERINARIO).build();
         ExpedienteMedico registro = ExpedienteMedico.builder()
                 .descripcion("Control anual")
                 .diagnostico("Estado saludable")

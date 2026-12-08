@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -81,6 +82,7 @@ class AutorizacionPorRolTest {
     void setUp() {
         registrar("cliente@petsalud.cl", Rol.CLIENTE);
         registrar("empleado@petsalud.cl", Rol.EMPLEADO);
+        registrar("veterinario@petsalud.cl", Rol.VETERINARIO);
         registrar("gerente@petsalud.cl", Rol.GERENTE);
         when(productoService.listarProductos()).thenReturn(List.of());
         when(productoService.listarProductosConStockBajo(any())).thenReturn(List.of());
@@ -258,6 +260,28 @@ class AutorizacionPorRolTest {
         // Assert
         respuesta.andExpect(status().isOk());
         verify(expedienteMedicoService).obtenerRegistroPorId(1L);
+    }
+
+    @Test
+    void veterinarioPuedeCrearExpedienteMedicoComoAutor() throws Exception {
+        // Arrange
+        when(accessGuard.isVeterinario()).thenReturn(true);
+        when(accessGuard.currentUserId()).thenReturn(2L);
+        when(expedienteMedicoService.agregarRegistro(any(), any(), any()))
+                .thenReturn(ExpedienteMedico.builder().id(1L).build());
+        var solicitud = post("/api/expedientes")
+                .param("mascotaId", "10")
+                .param("veterinarioId", "99")
+                .header("Authorization", bearer("veterinario@petsalud.cl"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"descripcion\":\"Control\",\"diagnostico\":\"Saludable\",\"tratamiento\":\"Vacuna\"}");
+
+        // Act
+        var respuesta = mockMvc.perform(solicitud);
+
+        // Assert
+        respuesta.andExpect(status().isOk());
+        verify(expedienteMedicoService).agregarRegistro(eq(10L), eq(2L), any(ExpedienteMedico.class));
     }
 
     @Test

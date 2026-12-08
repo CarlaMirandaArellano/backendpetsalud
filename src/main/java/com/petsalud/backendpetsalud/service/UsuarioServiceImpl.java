@@ -79,7 +79,7 @@ public class UsuarioServiceImpl implements UsuarioService {
     @Override
     public Usuario cambiarRol(Long id, Rol rol) {
         if (rol == null) {
-            throw new IllegalArgumentException("Debe indicar un rol: CLIENTE, EMPLEADO o GERENTE");
+            throw new IllegalArgumentException("Debe indicar un rol: CLIENTE, EMPLEADO, VETERINARIO o GERENTE");
         }
         Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado"));

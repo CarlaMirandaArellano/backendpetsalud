@@ -34,8 +34,8 @@ public class CitaServiceImpl implements CitaService {
 
         Usuario veterinario = usuarioRepository.findById(veterinarioId)
                 .orElseThrow(() -> new IllegalArgumentException("Veterinario no encontrado"));
-        if (veterinario.getRol() != Rol.EMPLEADO) {
-            throw new IllegalArgumentException("El usuario seleccionado no corresponde a personal de la clínica (rol EMPLEADO)");
+        if (veterinario.getRol() != Rol.VETERINARIO) {
+            throw new IllegalArgumentException("El usuario seleccionado no corresponde a un veterinario (rol VETERINARIO)");
         }
 
         // Verificar disponibilidad del veterinario en ese horario (las citas canceladas liberan el horario)

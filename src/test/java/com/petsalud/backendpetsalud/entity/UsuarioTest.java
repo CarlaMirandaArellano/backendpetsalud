@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Semana 5 - Pruebas de la entidad Usuario: datos obligatorios, roles y relacion con mascotas.
- * Roles del sistema: CLIENTE, EMPLEADO (veterinarios y atencion) y GERENTE (administracion).
+ * Roles del sistema: CLIENTE, EMPLEADO, VETERINARIO y GERENTE (administracion).
  */
 @DisplayName("Entidad Usuario")
 class UsuarioTest {
@@ -127,13 +127,13 @@ class UsuarioTest {
     }
 
     @Test
-    @DisplayName("El sistema tiene exactamente los roles CLIENTE, EMPLEADO y GERENTE")
-    void existenSoloTresRoles() {
-        assertEquals(List.of(Rol.CLIENTE, Rol.EMPLEADO, Rol.GERENTE), List.of(Rol.values()));
+    @DisplayName("El sistema tiene los roles CLIENTE, EMPLEADO, VETERINARIO y GERENTE")
+    void existenLosRolesDelSistema() {
+        assertEquals(List.of(Rol.CLIENTE, Rol.EMPLEADO, Rol.VETERINARIO, Rol.GERENTE), List.of(Rol.values()));
     }
 
     @ParameterizedTest(name = "Rol invalido: \"{0}\"")
-    @ValueSource(strings = {"VETERINARIO", "ADMIN", "SUPERADMIN", "cliente", ""})
+    @ValueSource(strings = {"ADMIN", "SUPERADMIN", "cliente", ""})
     @DisplayName("Un rol fuera de la lista es rechazado")
     void rechazaRolInvalido(String rolTexto) {
         assertThrows(IllegalArgumentException.class, () -> Rol.valueOf(rolTexto));

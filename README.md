@@ -1,7 +1,7 @@
 # Backend Clínica PetSalud – Autenticación JWT y roles
 
 API REST en Spring Boot 3.3 protegida con **Spring Security + JWT (jjwt 0.12.6)**.
-Autenticación sin estado (stateless) y autorización por roles **CLIENTE**, **EMPLEADO** y **GERENTE**.
+Autenticación sin estado (stateless) y autorización por roles **CLIENTE**, **EMPLEADO**, **VETERINARIO** y **GERENTE**.
 
 ## Requisitos
 - Java 17 o superior
@@ -90,14 +90,14 @@ Las pruebas usan H2 con alcance `test`; no necesitan una instancia MySQL ni las 
 - `VentaServiceTransactionTest`: verifica rollback del stock ante un fallo durante una venta.
 - `ExpedienteMedicoServiceImplTest`: valida registros médicos completos y sus relaciones.
 - `ProveedorServiceImplTest`: datos obligatorios del proveedor, RUT duplicado, relación Producto–Proveedor y regla que impide eliminar un proveedor con productos.
-- `CitaServiceImplTest` (semana 5): cita agendada con estado inicial "Agendada", rechazo de horario ocupado, veterinario correcto (rol EMPLEADO) y mascota con propietario registrado.
+- `CitaServiceImplTest` (semana 5): cita agendada con estado inicial "Agendada", rechazo de horario ocupado, veterinario correcto (rol VETERINARIO), rechazo de CLIENTE/EMPLEADO como veterinario y mascota con propietario registrado.
 - `MascotaServiceImplTest`, `UsuarioTest` y `CitaTest` (semana 5): datos obligatorios del usuario, roles válidos, relación CLIENTE–mascotas y relaciones de la cita.
 - JUnit 5 y Mockito vienen incluidos con `spring-boot-starter-test`. JaCoCo genera el reporte en `target/site/jacoco/` y comprueba el mínimo de cobertura de líneas configurado para `UsuarioServiceImpl`, `VentaServiceImpl`, `ProveedorServiceImpl`, `CitaServiceImpl` y `MascotaServiceImpl`; la cobertura global se reporta como área de mejora, sin umbral obligatorio.
 
 ## Migración desde la versión anterior
-Los roles cambiaron de nombre. Si la base ya tiene usuarios:
+Si la columna `usuarios.rol` se creó como `ENUM`, conviértela a texto para admitir el rol `VETERINARIO` y futuras extensiones. Cambia los valores antiguos antes de iniciar la aplicación:
 ```sql
-UPDATE usuarios SET rol = 'EMPLEADO' WHERE rol = 'VETERINARIO';
+ALTER TABLE usuarios MODIFY rol VARCHAR(20) NOT NULL;
 UPDATE usuarios SET rol = 'GERENTE'  WHERE rol = 'ADMIN';
 ```
-Las cuentas con contraseña en texto claro deben restablecerse, porque el login solo acepta hashes BCrypt.
+No se convierten automáticamente cuentas `EMPLEADO` a `VETERINARIO`: identifica las cuentas veterinarias y actualiza cada una con `PUT /api/usuarios/{id}/rol` como GERENTE. Las cuentas con contraseña en texto claro deben restablecerse, porque el login solo acepta hashes BCrypt.

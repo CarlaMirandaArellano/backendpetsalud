@@ -26,7 +26,7 @@ class CitaTest {
         propietario = Usuario.builder().id(1L).email("ana@petsalud.cl")
                 .nombre("Ana").rol(Rol.CLIENTE).build();
         veterinario = Usuario.builder().id(2L).email("dr.soto@petsalud.cl")
-                .nombre("Pedro").rol(Rol.EMPLEADO).build();
+                .nombre("Pedro").rol(Rol.VETERINARIO).build();
         mascota = Mascota.builder().id(10L).nombre("Firulais").especie("Perro")
                 .propietario(propietario).build();
     }
@@ -52,13 +52,13 @@ class CitaTest {
     }
 
     @Test
-    @DisplayName("El veterinario de la cita es EMPLEADO y distinto del propietario")
-    void veterinarioEsEmpleadoYDistintoDelPropietario() {
+    @DisplayName("El veterinario de la cita tiene rol VETERINARIO y es distinto del propietario")
+    void veterinarioTieneRolVeterinarioYEsDistintoDelPropietario() {
         // Act
         Cita cita = Cita.builder().mascota(mascota).veterinario(veterinario).build();
 
         // Assert
-        assertEquals(Rol.EMPLEADO, cita.getVeterinario().getRol());
+        assertEquals(Rol.VETERINARIO, cita.getVeterinario().getRol());
         assertNotEquals(cita.getMascota().getPropietario(), cita.getVeterinario());
     }
 
