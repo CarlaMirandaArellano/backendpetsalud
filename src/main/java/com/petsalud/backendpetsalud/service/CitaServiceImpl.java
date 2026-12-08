@@ -39,9 +39,9 @@ public class CitaServiceImpl implements CitaService {
         }
 
         // Verificar disponibilidad del veterinario en ese horario (las citas canceladas liberan el horario)
-        boolean horarioOcupado = citaRepository.findByVeterinarioId(veterinarioId).stream()
-                .anyMatch(c -> fechaHora.equals(c.getFechaHora())
-                        && !"Cancelada".equalsIgnoreCase(c.getEstado()));
+        // La consulta se delega a la base de datos (no se carga toda la agenda en memoria)
+        boolean horarioOcupado = citaRepository
+                .existsByVeterinarioIdAndFechaHoraAndEstadoNotIgnoreCase(veterinarioId, fechaHora, "Cancelada");
         if (horarioOcupado) {
             throw new IllegalArgumentException("El veterinario ya tiene una cita agendada en ese horario");
         }

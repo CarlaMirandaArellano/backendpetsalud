@@ -1,10 +1,14 @@
 package com.petsalud.backendpetsalud.controller;
 
+import com.petsalud.backendpetsalud.dto.ErrorResponse;
 import com.petsalud.backendpetsalud.entity.Cita;
 import com.petsalud.backendpetsalud.security.ResourceAccessGuard;
 import com.petsalud.backendpetsalud.service.CitaService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -20,10 +24,11 @@ import java.util.List;
 @RequestMapping("/api/citas")
 @Tag(name = "Citas", description = "Agendamiento, consulta y administración de citas veterinarias.")
 @SecurityRequirement(name = "bearerAuth")
+// Errores comunes a todas las operaciones: respuestas reutilizables definidas en OpenApiConfig (components.responses).
+// El 400 se documenta en cada método donde ocurre: springdoc no garantiza qué gana si clase y método definen el mismo código.
 @ApiResponses({
-        @ApiResponse(responseCode = "400", description = "Parámetros inválidos o reglas de negocio incumplidas."),
-        @ApiResponse(responseCode = "401", description = "Falta un token JWT válido."),
-        @ApiResponse(responseCode = "403", description = "El rol o el usuario no tiene acceso a este recurso.")
+        @ApiResponse(responseCode = "401", ref = "#/components/responses/NoAutenticado"),
+        @ApiResponse(responseCode = "403", ref = "#/components/responses/SinPermiso")
 })
 public class CitaController {
 
@@ -37,7 +42,9 @@ public class CitaController {
     @PreAuthorize("hasAnyRole('CLIENTE', 'EMPLEADO', 'VETERINARIO', 'GERENTE')")
     @Operation(summary = "Agendar cita", description = "Agenda una cita para una mascota. CLIENTE solo puede usar una mascota propia.")
     @ApiResponse(responseCode = "200", description = "Cita agendada correctamente.")
-    @ApiResponse(responseCode = "400", description = "Datos inválidos o conflicto de horarios.")
+    @ApiResponse(responseCode = "400", description = "Datos inválidos: el veterinario no tiene rol VETERINARIO, la mascota no existe o el horario ya está ocupado.",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class),
+                    examples = @ExampleObject(name = "Horario ocupado", value = "{\"timestamp\":\"2026-12-08T00:24:41.113Z\",\"status\":400,\"error\":\"Bad Request\",\"mensaje\":\"El veterinario ya tiene una cita agendada en ese horario\"}")))
     public ResponseEntity<Cita> agendarCita(
             @Parameter(description = "Identificador de la mascota.", example = "1") @RequestParam Long mascotaId,
             @Parameter(description = "Identificador del veterinario (usuario con rol VETERINARIO).", example = "2") @RequestParam Long veterinarioId,
@@ -54,7 +61,8 @@ public class CitaController {
     @Operation(summary = "Obtener cita", description = "Busca una cita por identificador; el cliente solo puede consultar citas de sus mascotas.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Cita encontrada."),
-            @ApiResponse(responseCode = "404", description = "No existe una cita con ese identificador.")
+            @ApiResponse(responseCode = "404", description = "No existe una cita con ese identificador (personal de la clínica; a un CLIENTE se le responde 403). Sin cuerpo.",
+                    content = @Content)
     })
     public ResponseEntity<Cita> obtenerCitaPorId(@Parameter(description = "Identificador de la cita.", example = "1") @PathVariable Long id) {
         accessGuard.requireCitaAccess(id);
@@ -67,7 +75,9 @@ public class CitaController {
     @PreAuthorize("hasAnyRole('EMPLEADO', 'VETERINARIO', 'GERENTE')")
     @Operation(summary = "Actualizar estado de cita", description = "Actualiza el estado de la cita indicada. Disponible para EMPLEADO, VETERINARIO y GERENTE.")
     @ApiResponse(responseCode = "200", description = "Estado actualizado.")
-    @ApiResponse(responseCode = "403", description = "El rol autenticado no tiene permiso para actualizar esta cita.")
+    @ApiResponse(responseCode = "400", description = "No existe una cita con ese identificador.",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class),
+                    examples = @ExampleObject(name = "Cita inexistente", value = "{\"timestamp\":\"2026-12-08T00:24:41.113Z\",\"status\":400,\"error\":\"Bad Request\",\"mensaje\":\"Cita no encontrada\"}")))
     public ResponseEntity<Cita> actualizarEstadoCita(
             @Parameter(description = "Identificador de la cita.", example = "1") @PathVariable Long id,
             @Parameter(description = "Nuevo estado de la cita.", example = "Completada") @RequestParam String estado) {
@@ -77,9 +87,11 @@ public class CitaController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('CLIENTE', 'EMPLEADO', 'VETERINARIO', 'GERENTE')")
-    @Operation(summary = "Cancelar cita", description = "Cancela una cita; CLIENTE solo puede cancelar citas de sus mascotas.")
-    @ApiResponse(responseCode = "204", description = "Cita cancelada.")
-    @ApiResponse(responseCode = "404", description = "No existe una cita con ese identificador.")
+    @Operation(summary = "Eliminar cita",
+            description = "Elimina definitivamente el registro de la cita, cualquiera sea su estado (no la marca como Cancelada). "
+                    + "Para dejar constancia de una cancelación use PUT /api/citas/{id}/estado. "
+                    + "CLIENTE solo puede eliminar citas de sus mascotas.")
+    @ApiResponse(responseCode = "204", description = "Cita eliminada. También se responde 204 si el identificador no existe y el usuario es personal de la clínica.")
     public ResponseEntity<Void> cancelarCita(@Parameter(description = "Identificador de la cita.", example = "1") @PathVariable Long id) {
         accessGuard.requireCitaAccess(id);
         citaService.cancelarCita(id);
@@ -88,9 +100,8 @@ public class CitaController {
 
     @GetMapping("/mascota/{mascotaId}")
     @PreAuthorize("hasAnyRole('CLIENTE', 'EMPLEADO', 'VETERINARIO', 'GERENTE')")
-    @Operation(summary = "Listar citas de una mascota", description = "Devuelve las citas asociadas a la mascota.")
-    @ApiResponse(responseCode = "200", description = "Listado de citas.")
-    @ApiResponse(responseCode = "404", description = "No existe una mascota con ese identificador.")
+    @Operation(summary = "Listar citas de una mascota", description = "Devuelve las citas asociadas a la mascota; CLIENTE solo puede consultar sus mascotas.")
+    @ApiResponse(responseCode = "200", description = "Listado de citas. Lista vacía si la mascota no tiene citas o no existe (personal de la clínica).")
     public ResponseEntity<List<Cita>> listarCitasPorMascota(@Parameter(description = "Identificador de la mascota.", example = "1") @PathVariable Long mascotaId) {
         accessGuard.requireMascotaAccess(mascotaId);
         List<Cita> citas = citaService.listarCitasPorMascota(mascotaId);

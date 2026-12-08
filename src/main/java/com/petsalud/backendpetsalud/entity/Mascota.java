@@ -1,5 +1,6 @@
 package com.petsalud.backendpetsalud.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -36,9 +37,11 @@ public class Mascota {
     @JoinColumn(name = "usuario_id")
     private Usuario propietario;
 
+    @JsonIgnore // se consulta en /api/citas o /api/expedientes; evita ciclos en el JSON
     @OneToMany(mappedBy = "mascota", cascade = CascadeType.ALL)
     private List<Cita> citas;
 
+    @JsonIgnore // se consulta en /api/citas o /api/expedientes; evita ciclos en el JSON
     @OneToMany(mappedBy = "mascota", cascade = CascadeType.ALL)
     private List<ExpedienteMedico> expedientesMedicos;
 }

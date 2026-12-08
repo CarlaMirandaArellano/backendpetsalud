@@ -52,15 +52,19 @@ public class Usuario {
     }
 
     // Relaciones
+    @JsonIgnore // se consulta por su propio endpoint; evita ciclos en el JSON
     @OneToMany(mappedBy = "propietario", cascade = CascadeType.ALL)
     private List<Mascota> mascotas;
 
+    @JsonIgnore // se consulta por su propio endpoint; evita ciclos en el JSON
     @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL)
     private List<Venta> ventas;
 
+    @JsonIgnore // se consulta por su propio endpoint; evita ciclos en el JSON
     @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL)
     private List<Recompensa> recompensas;
 
+    @JsonIgnore // se consulta por su propio endpoint; evita ciclos en el JSON
     @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL)
     private List<Notificacion> notificaciones;
 }

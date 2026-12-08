@@ -18,7 +18,7 @@ Autenticación sin estado (stateless) y autorización por roles **CLIENTE**, **E
 | `GERENTE_EMAIL` / `GERENTE_PASSWORD` | No | Si se definen, al iniciar se crea la primera cuenta GERENTE |
 | `CORS_ORIGINS` | No | Orígenes del frontend permitidos, por defecto `http://localhost:3000` |
 
-En IntelliJ: *Run > Edit Configurations > Environment variables*.
+En VS Code: definir las variables en la terminal antes de ejecutar (ver ejemplo) o en `launch.json` (`"env"`).
 
 ```bash
 export JWT_SECRET=$(openssl rand -base64 32)

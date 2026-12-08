@@ -12,4 +12,11 @@ public interface CitaRepository extends JpaRepository<Cita, Long> {
     List<Cita> findByMascotaId(Long mascotaId);
     List<Cita> findByVeterinarioId(Long veterinarioId);
     List<Cita> findByFechaHoraBetween(LocalDateTime inicio, LocalDateTime fin);
+
+    /**
+     * Indica si el veterinario ya tiene una cita en esa fecha y hora cuyo estado sea distinto
+     * del indicado (se usa con "Cancelada" para que las citas canceladas liberen el horario).
+     * La búsqueda la resuelve la base de datos y devuelve solo un booleano.
+     */
+    boolean existsByVeterinarioIdAndFechaHoraAndEstadoNotIgnoreCase(Long veterinarioId, LocalDateTime fechaHora, String estado);
 }

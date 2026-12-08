@@ -75,6 +75,8 @@ class AutorizacionPorRolTest {
 
     private static final String PRODUCTO_JSON =
             "{\"nombre\":\"Alimento\",\"precio\":1000,\"stock\":5,\"categoria\":\"Alimentos\"}";
+    private static final String EXPEDIENTE_JSON =
+            "{\"descripcion\":\"Control anual\",\"diagnostico\":\"Sano\",\"tratamiento\":\"Vacuna\"}";
     private static final String PROVEEDOR_JSON =
             "{\"nombre\":\"Proveedor Central\",\"rut\":\"12.345.678-9\",\"email\":\"contacto@proveedor.cl\"}";
 
@@ -263,25 +265,59 @@ class AutorizacionPorRolTest {
     }
 
     @Test
-    void veterinarioPuedeCrearExpedienteMedicoComoAutor() throws Exception {
+    void veterinarioPuedeConsultarExpedienteMedico() throws Exception {
         // Arrange
-        when(accessGuard.isVeterinario()).thenReturn(true);
-        when(accessGuard.currentUserId()).thenReturn(2L);
-        when(expedienteMedicoService.agregarRegistro(any(), any(), any()))
-                .thenReturn(ExpedienteMedico.builder().id(1L).build());
-        var solicitud = post("/api/expedientes")
-                .param("mascotaId", "10")
-                .param("veterinarioId", "99")
-                .header("Authorization", bearer("veterinario@petsalud.cl"))
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"descripcion\":\"Control\",\"diagnostico\":\"Saludable\",\"tratamiento\":\"Vacuna\"}");
+        when(expedienteMedicoService.obtenerRegistroPorId(1L))
+                .thenReturn(Optional.of(ExpedienteMedico.builder().id(1L).build()));
+        var solicitud = get("/api/expedientes/1")
+                .header("Authorization", bearer("veterinario@petsalud.cl"));
 
         // Act
         var respuesta = mockMvc.perform(solicitud);
 
         // Assert
         respuesta.andExpect(status().isOk());
-        verify(expedienteMedicoService).agregarRegistro(eq(10L), eq(2L), any(ExpedienteMedico.class));
+        verify(expedienteMedicoService).obtenerRegistroPorId(1L);
+    }
+
+    @Test
+    void veterinarioPuedeRegistrarExpedienteComoAutor() throws Exception {
+        // Arrange: el autor del registro es el veterinario autenticado (id 5), no el que venga en la URL
+        when(accessGuard.isVeterinario()).thenReturn(true);
+        when(accessGuard.currentUserId()).thenReturn(5L);
+        when(expedienteMedicoService.agregarRegistro(eq(10L), eq(5L), any()))
+                .thenReturn(ExpedienteMedico.builder().id(1L).build());
+        var solicitud = post("/api/expedientes")
+                .param("mascotaId", "10")
+                .param("veterinarioId", "99")
+                .header("Authorization", bearer("veterinario@petsalud.cl"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(EXPEDIENTE_JSON);
+
+        // Act
+        var respuesta = mockMvc.perform(solicitud);
+
+        // Assert
+        respuesta.andExpect(status().isOk());
+        verify(expedienteMedicoService).agregarRegistro(eq(10L), eq(5L), any());
+    }
+
+    @Test
+    void empleadoNoVeterinarioNoPuedeRegistrarExpediente() throws Exception {
+        // Arrange
+        var solicitud = post("/api/expedientes")
+                .param("mascotaId", "10")
+                .param("veterinarioId", "5")
+                .header("Authorization", bearer("empleado@petsalud.cl"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(EXPEDIENTE_JSON);
+
+        // Act
+        var respuesta = mockMvc.perform(solicitud);
+
+        // Assert
+        respuesta.andExpect(status().isForbidden());
+        verifyNoInteractions(expedienteMedicoService);
     }
 
     @Test

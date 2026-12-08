@@ -11,6 +11,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -83,6 +86,52 @@ class MascotaServiceImplTest {
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
                 () -> mascotaService.registrarMascota(mascota, 99L));
         assertEquals("Propietario no encontrado", ex.getMessage());
+        verify(mascotaRepository, never()).save(any());
+    }
+
+    @ParameterizedTest(name = "nombre = \"{0}\"")
+    @NullAndEmptySource
+    @ValueSource(strings = {"   "})
+    @DisplayName("No registra una mascota sin nombre")
+    void rechazaMascotaSinNombre(String nombre) {
+        // Arrange
+        Mascota mascota = Mascota.builder().nombre(nombre).especie("Gato").build();
+
+        // Act + Assert
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> mascotaService.registrarMascota(mascota, 1L));
+        assertEquals("La mascota debe tener nombre y especie", ex.getMessage());
+        verify(mascotaRepository, never()).save(any());
+    }
+
+    @ParameterizedTest(name = "especie = \"{0}\"")
+    @NullAndEmptySource
+    @ValueSource(strings = {"   "})
+    @DisplayName("No registra una mascota sin especie")
+    void rechazaMascotaSinEspecie(String especie) {
+        // Arrange
+        Mascota mascota = Mascota.builder().nombre("Michi").especie(especie).build();
+
+        // Act + Assert
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> mascotaService.registrarMascota(mascota, 1L));
+        assertEquals("La mascota debe tener nombre y especie", ex.getMessage());
+        verify(mascotaRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("No registra una mascota cuyo propietario no es CLIENTE")
+    void rechazaMascotaConPropietarioQueNoEsCliente() {
+        // Arrange
+        Usuario empleado = Usuario.builder().id(2L).email("dr.soto@petsalud.cl")
+                .nombre("Pedro").rol(Rol.EMPLEADO).build();
+        Mascota mascota = Mascota.builder().nombre("Michi").especie("Gato").build();
+        when(usuarioRepository.findById(2L)).thenReturn(Optional.of(empleado));
+
+        // Act + Assert
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> mascotaService.registrarMascota(mascota, 2L));
+        assertEquals("El propietario de una mascota debe tener rol CLIENTE", ex.getMessage());
         verify(mascotaRepository, never()).save(any());
     }
 

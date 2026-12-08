@@ -46,6 +46,29 @@ class BackendpetsaludApplicationTests {
 	}
 
 	@Test
+	void erroresDeCitaYMascotaUsanElEsquemaReutilizableErrorResponse() throws Exception {
+		mockMvc.perform(get("/v3/api-docs"))
+				.andExpect(status().isOk())
+				// Modelo de error y respuestas reutilizables en components
+				.andExpect(jsonPath("$.components.schemas.ErrorResponse.properties.mensaje").exists())
+				.andExpect(jsonPath("$.components.responses.NoAutenticado.content['application/json'].schema['$ref']")
+						.value("#/components/schemas/ErrorResponse"))
+				// Las operaciones referencian esas respuestas en lugar de repetir el modelo de la entidad
+				.andExpect(jsonPath("$.paths['/api/mascotas/{id}'].get.responses['401']['$ref']")
+						.value("#/components/responses/NoAutenticado"))
+				.andExpect(jsonPath("$.paths['/api/citas/{id}/estado'].put.responses['403']['$ref']")
+						.value("#/components/responses/SinPermiso"))
+				.andExpect(jsonPath("$.paths['/api/citas'].post.responses['400'].content['application/json'].schema['$ref']")
+						.value("#/components/schemas/ErrorResponse"))
+				.andExpect(jsonPath("$.paths['/api/mascotas/{id}'].put.responses['400'].content['application/json'].schema['$ref']")
+						.value("#/components/schemas/ErrorResponse"))
+				.andExpect(jsonPath("$.paths['/api/citas/{id}/estado'].put.responses['400'].content['application/json'].schema['$ref']")
+						.value("#/components/schemas/ErrorResponse"))
+				// Mascota ya no expone sus listas (evita el ciclo en el JSON)
+				.andExpect(jsonPath("$.components.schemas.Mascota.properties.citas").doesNotExist());
+	}
+
+	@Test
 	void swaggerUiIsPublic() throws Exception {
 		mockMvc.perform(get("/swagger-ui.html"))
 				.andExpect(status().is3xxRedirection());

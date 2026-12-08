@@ -35,4 +35,27 @@ public class Cita {
     @ManyToOne
     @JoinColumn(name = "veterinario_id")
     private Usuario veterinario;
+
+    public static final String AGENDADA = "Agendada";
+    public static final String CANCELADA = "Cancelada";
+    public static final String COMPLETADA = "Completada";
+
+    /** Cancela la cita. Solo una cita Agendada puede cancelarse. */
+    public void cancelar() {
+        validarQueEstaAgendada("cancelar");
+        this.estado = CANCELADA;
+    }
+
+    /** Marca la cita como atendida. Solo una cita Agendada puede completarse. */
+    public void completar() {
+        validarQueEstaAgendada("completar");
+        this.estado = COMPLETADA;
+    }
+
+    private void validarQueEstaAgendada(String accion) {
+        if (!AGENDADA.equalsIgnoreCase(this.estado)) {
+            throw new IllegalStateException(
+                    "No se puede " + accion + " una cita en estado " + this.estado + "; debe estar Agendada");
+        }
+    }
 }
