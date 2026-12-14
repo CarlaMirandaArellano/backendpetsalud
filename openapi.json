@@ -1,0 +1,3934 @@
+{
+    "openapi": "3.0.1",
+    "info": {
+        "title": "API PetSalud",
+        "description": "API REST para la gestión de usuarios, mascotas, citas y servicios de la clínica PetSalud.",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://localhost:8080",
+            "description": "Generated server url"
+        }
+    ],
+    "tags": [
+        {
+            "name": "Autenticación",
+            "description": "Registro de clientes e inicio de sesión mediante JWT."
+        },
+        {
+            "name": "Expedientes médicos",
+            "description": "Registro y consulta del historial clínico de las mascotas."
+        },
+        {
+            "name": "Proveedores",
+            "description": "Consulta de proveedores y administración de sus productos."
+        },
+        {
+            "name": "Citas",
+            "description": "Agendamiento, consulta y administración de citas veterinarias."
+        },
+        {
+            "name": "Notificaciones",
+            "description": "Envío, consulta y administración de notificaciones de usuarios."
+        },
+        {
+            "name": "Recompensas",
+            "description": "Asignación y consulta de recompensas de clientes."
+        },
+        {
+            "name": "Mascotas",
+            "description": "Gestión de mascotas y consulta de sus perfiles."
+        },
+        {
+            "name": "Usuarios",
+            "description": "Consulta y administración de cuentas de usuario."
+        },
+        {
+            "name": "Ventas",
+            "description": "Registro de compras y consulta del historial de ventas."
+        },
+        {
+            "name": "Productos",
+            "description": "Consulta del catálogo y administración de inventario."
+        }
+    ],
+    "paths": {
+        "/api/usuarios/{id}": {
+            "get": {
+                "tags": [
+                    "Usuarios"
+                ],
+                "summary": "Obtener usuario",
+                "description": "CLIENTE puede consultar su propio perfil; GERENTE puede consultar cualquier usuario.",
+                "operationId": "obtenerUsuarioPorId",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identificador del usuario.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "404": {
+                        "description": "No existe un usuario con ese identificador.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UsuarioResponse"
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Perfil encontrado.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UsuarioResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Falta un token JWT válido.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UsuarioResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "El rol autenticado no tiene permiso para esta operación.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UsuarioResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Datos inválidos o rol no permitido.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UsuarioResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Usuarios"
+                ],
+                "summary": "Actualizar usuario",
+                "description": "Actualiza el perfil propio de CLIENTE o un perfil administrado por GERENTE.",
+                "operationId": "actualizarUsuario",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identificador del usuario.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "requestBody": {
+                    "description": "Datos del usuario. La contraseña no se devuelve en las respuestas.",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Usuario"
+                            },
+                            "example": {
+                                "email": "ana@petsalud.cl",
+                                "nombre": "Ana",
+                                "apellido": "Pérez",
+                                "telefono": "912345678",
+                                "direccion": "Calle 123"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Perfil actualizado.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UsuarioResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Falta un token JWT válido.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UsuarioResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "El rol autenticado no tiene permiso para esta operación.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UsuarioResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Datos inválidos o rol no permitido.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UsuarioResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Usuarios"
+                ],
+                "summary": "Eliminar usuario",
+                "description": "Elimina una cuenta. Disponible únicamente para GERENTE.",
+                "operationId": "eliminarUsuario",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identificador del usuario.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Falta un token JWT válido."
+                    },
+                    "403": {
+                        "description": "El rol autenticado no tiene permiso para esta operación."
+                    },
+                    "204": {
+                        "description": "Usuario eliminado."
+                    },
+                    "400": {
+                        "description": "Datos inválidos o rol no permitido."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/usuarios/{id}/rol": {
+            "put": {
+                "tags": [
+                    "Usuarios"
+                ],
+                "summary": "Cambiar rol",
+                "description": "Asigna un rol a una cuenta. Disponible únicamente para GERENTE.",
+                "operationId": "cambiarRol",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identificador del usuario.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "requestBody": {
+                    "description": "Rol nuevo: CLIENTE, EMPLEADO, VETERINARIO o GERENTE.",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CambioRolRequest"
+                            },
+                            "example": {
+                                "rol": "VETERINARIO"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Rol actualizado.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UsuarioResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Falta un token JWT válido.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UsuarioResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "El rol autenticado no tiene permiso para esta operación.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UsuarioResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Datos inválidos o rol no permitido.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UsuarioResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/proveedores/{id}/productos/{productoId}": {
+            "put": {
+                "tags": [
+                    "Proveedores"
+                ],
+                "summary": "Asignar producto a proveedor",
+                "description": "Asocia un producto existente al proveedor indicado. Disponible únicamente para GERENTE.",
+                "operationId": "asignarProducto",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identificador del proveedor.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    },
+                    {
+                        "name": "productoId",
+                        "in": "path",
+                        "description": "Identificador del producto.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 5
+                    }
+                ],
+                "responses": {
+                    "400": {
+                        "description": "Datos inválidos o regla de negocio incumplida.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Producto"
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Producto asociado al proveedor.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Producto"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Falta un token JWT válido.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Producto"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "El rol autenticado no tiene permiso para esta operación.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Producto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/productos/{id}": {
+            "get": {
+                "tags": [
+                    "Productos"
+                ],
+                "summary": "Obtener producto",
+                "description": "Consulta un producto del catálogo.",
+                "operationId": "obtenerProductoPorId",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identificador del producto.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "400": {
+                        "description": "Datos inválidos o regla de negocio incumplida.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Producto"
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Producto encontrado.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Producto"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Falta un token JWT válido.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Producto"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No existe un producto con ese identificador.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Producto"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "El rol autenticado no tiene permiso para esta operación.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Producto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Productos"
+                ],
+                "summary": "Actualizar producto",
+                "description": "Modifica un producto existente. Disponible únicamente para GERENTE.",
+                "operationId": "actualizarProducto",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identificador del producto.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "requestBody": {
+                    "description": "Datos actualizados del producto.",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Producto"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "400": {
+                        "description": "Datos inválidos o regla de negocio incumplida.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Producto"
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Producto actualizado.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Producto"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Falta un token JWT válido.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Producto"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "El rol autenticado no tiene permiso para esta operación.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Producto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Productos"
+                ],
+                "summary": "Eliminar producto",
+                "description": "Elimina un producto. Disponible únicamente para GERENTE.",
+                "operationId": "eliminarProducto",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identificador del producto.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "400": {
+                        "description": "Datos inválidos o regla de negocio incumplida."
+                    },
+                    "401": {
+                        "description": "Falta un token JWT válido."
+                    },
+                    "403": {
+                        "description": "El rol autenticado no tiene permiso para esta operación."
+                    },
+                    "204": {
+                        "description": "Producto eliminado."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/notificaciones/{id}/leida": {
+            "put": {
+                "tags": [
+                    "Notificaciones"
+                ],
+                "summary": "Marcar notificación como leída",
+                "description": "Actualiza el estado de lectura de una notificación.",
+                "operationId": "marcarComoLeida",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identificador de la notificación.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "400": {
+                        "description": "Datos inválidos o regla de negocio incumplida."
+                    },
+                    "403": {
+                        "description": "El rol o el usuario no tiene acceso a esta notificación."
+                    },
+                    "204": {
+                        "description": "Notificación marcada como leída."
+                    },
+                    "401": {
+                        "description": "Falta un token JWT válido."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/mascotas/{id}": {
+            "get": {
+                "tags": [
+                    "Mascotas"
+                ],
+                "summary": "Obtener mascota",
+                "description": "Busca una mascota por identificador, respetando el acceso de su propietario.",
+                "operationId": "obtenerMascotaPorId",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identificador de la mascota.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Mascota encontrada.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Mascota"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No existe una mascota con ese identificador (personal de la clínica; a un CLIENTE se le responde 403). Sin cuerpo."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SinPermiso"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Mascotas"
+                ],
+                "summary": "Actualizar mascota",
+                "description": "Actualiza los datos de una mascota accesible para el usuario autenticado.",
+                "operationId": "actualizarMascota",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identificador de la mascota.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "requestBody": {
+                    "description": "Datos actualizados de la mascota (se reemplazan nombre, especie, raza, fecha de nacimiento y sexo).",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Mascota"
+                            },
+                            "example": {
+                                "nombre": "Luna",
+                                "especie": "Perro",
+                                "raza": "Labrador",
+                                "fechaNacimiento": "2021-06-15",
+                                "sexo": "Hembra"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Mascota actualizada.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Mascota"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "No existe una mascota con ese identificador.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                },
+                                "examples": {
+                                    "Mascota inexistente": {
+                                        "description": "Mascota inexistente",
+                                        "value": {
+                                            "timestamp": "2026-12-08T00:24:41.113Z",
+                                            "status": 400,
+                                            "error": "Bad Request",
+                                            "mensaje": "Mascota no encontrada"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SinPermiso"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Mascotas"
+                ],
+                "summary": "Eliminar mascota",
+                "description": "Elimina una mascota accesible para el usuario autenticado.",
+                "operationId": "eliminarMascota",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identificador de la mascota.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "401": {
+                        "$ref": "#/components/responses/NoAutenticado"
+                    },
+                    "204": {
+                        "description": "Mascota eliminada. También se responde 204 si el identificador no existe y el usuario es personal de la clínica."
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SinPermiso"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/citas/{id}/estado": {
+            "put": {
+                "tags": [
+                    "Citas"
+                ],
+                "summary": "Actualizar estado de cita",
+                "description": "Actualiza el estado de la cita indicada. Disponible para EMPLEADO, VETERINARIO y GERENTE.",
+                "operationId": "actualizarEstadoCita",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identificador de la cita.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    },
+                    {
+                        "name": "estado",
+                        "in": "query",
+                        "description": "Nuevo estado de la cita.",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "Completada"
+                    }
+                ],
+                "responses": {
+                    "400": {
+                        "description": "No existe una cita con ese identificador.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                },
+                                "examples": {
+                                    "Cita inexistente": {
+                                        "description": "Cita inexistente",
+                                        "value": {
+                                            "timestamp": "2026-12-08T00:24:41.113Z",
+                                            "status": 400,
+                                            "error": "Bad Request",
+                                            "mensaje": "Cita no encontrada"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SinPermiso"
+                    },
+                    "200": {
+                        "description": "Estado actualizado.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Cita"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/ventas": {
+            "get": {
+                "tags": [
+                    "Ventas"
+                ],
+                "summary": "Listar todas las ventas",
+                "description": "Devuelve todas las ventas de la clínica. Disponible para EMPLEADO y GERENTE.",
+                "operationId": "listarTodasLasVentas",
+                "responses": {
+                    "400": {
+                        "description": "Productos o datos inválidos para la venta.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Venta"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "El rol o el usuario no tiene acceso a estas ventas.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Venta"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Falta un token JWT válido.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Venta"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Listado de ventas.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Venta"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Ventas"
+                ],
+                "summary": "Registrar venta",
+                "description": "Registra una venta para el usuario indicado con los identificadores de productos. Disponible para EMPLEADO y GERENTE.",
+                "operationId": "realizarVenta",
+                "parameters": [
+                    {
+                        "name": "usuarioId",
+                        "in": "query",
+                        "description": "Identificador del cliente asociado a la venta.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "requestBody": {
+                    "description": "Arreglo de identificadores de productos que se incluirán en la venta.",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "array",
+                                "items": {
+                                    "type": "integer",
+                                    "format": "int64"
+                                }
+                            },
+                            "example": [
+                                1,
+                                2
+                            ]
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "400": {
+                        "description": "Productos o datos inválidos para la venta.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Venta"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "El rol o el usuario no tiene acceso a estas ventas.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Venta"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Falta un token JWT válido.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Venta"
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Venta registrada.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Venta"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/recompensas/usuario/{usuarioId}": {
+            "get": {
+                "tags": [
+                    "Recompensas"
+                ],
+                "summary": "Listar recompensas de usuario",
+                "description": "CLIENTE solo puede consultar su propio historial de recompensas.",
+                "operationId": "listarRecompensasPorUsuario",
+                "parameters": [
+                    {
+                        "name": "usuarioId",
+                        "in": "path",
+                        "description": "Identificador del usuario.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "400": {
+                        "description": "Datos inválidos o regla de negocio incumplida.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Recompensa"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Listado de recompensas.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Recompensa"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "El rol o el usuario no tiene acceso a esta recompensa.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Recompensa"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Falta un token JWT válido.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Recompensa"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Recompensas"
+                ],
+                "summary": "Asignar recompensa",
+                "description": "Crea una recompensa para un usuario. Disponible únicamente para GERENTE.",
+                "operationId": "agregarRecompensa",
+                "parameters": [
+                    {
+                        "name": "usuarioId",
+                        "in": "path",
+                        "description": "Identificador del usuario que recibirá la recompensa.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "requestBody": {
+                    "description": "Puntos, descripción y fecha de la recompensa.",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Recompensa"
+                            },
+                            "example": {
+                                "puntos": 100,
+                                "descripcion": "Compra de alimento",
+                                "fecha": "2026-12-10T10:30:00"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "400": {
+                        "description": "Datos inválidos o regla de negocio incumplida.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Recompensa"
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Recompensa creada.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Recompensa"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "El rol o el usuario no tiene acceso a esta recompensa.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Recompensa"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Falta un token JWT válido.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Recompensa"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/proveedores": {
+            "get": {
+                "tags": [
+                    "Proveedores"
+                ],
+                "summary": "Listar proveedores",
+                "description": "Lista proveedores. Disponible para EMPLEADO y GERENTE.",
+                "operationId": "listarProveedores",
+                "responses": {
+                    "400": {
+                        "description": "Datos inválidos o regla de negocio incumplida.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Proveedor"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Listado de proveedores.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Proveedor"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Falta un token JWT válido.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Proveedor"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "El rol autenticado no tiene permiso para esta operación.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Proveedor"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Proveedores"
+                ],
+                "summary": "Registrar proveedor",
+                "description": "Crea un proveedor. Disponible únicamente para GERENTE.",
+                "operationId": "registrarProveedor",
+                "requestBody": {
+                    "description": "Datos del proveedor: nombre, RUT, correo electrónico y teléfono opcional.",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Proveedor"
+                            },
+                            "example": {
+                                "nombre": "Distribuidora Animal",
+                                "rut": "76.123.456-7",
+                                "email": "contacto@animal.cl",
+                                "telefono": "223456789"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "400": {
+                        "description": "Datos inválidos o regla de negocio incumplida.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Proveedor"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Falta un token JWT válido.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Proveedor"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "El rol autenticado no tiene permiso para esta operación.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Proveedor"
+                                }
+                            }
+                        }
+                    },
+                    "201": {
+                        "description": "Proveedor creado.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Proveedor"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/productos": {
+            "get": {
+                "tags": [
+                    "Productos"
+                ],
+                "summary": "Listar productos",
+                "description": "Devuelve todos los productos disponibles en el catálogo.",
+                "operationId": "listarProductos_1",
+                "responses": {
+                    "400": {
+                        "description": "Datos inválidos o regla de negocio incumplida.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Producto"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Listado de productos.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Producto"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Falta un token JWT válido.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Producto"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "El rol autenticado no tiene permiso para esta operación.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Producto"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Productos"
+                ],
+                "summary": "Crear producto",
+                "description": "Agrega un producto al catálogo. Disponible únicamente para GERENTE.",
+                "operationId": "agregarProducto",
+                "requestBody": {
+                    "description": "Datos del producto, incluyendo nombre, precio, stock y categoría.",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Producto"
+                            },
+                            "example": {
+                                "nombre": "Alimento premium",
+                                "descripcion": "Alimento para perro adulto",
+                                "precio": 25990,
+                                "stock": 20,
+                                "categoria": "Alimentos"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "400": {
+                        "description": "Datos inválidos o regla de negocio incumplida.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Producto"
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Producto creado.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Producto"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Falta un token JWT válido.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Producto"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "El rol autenticado no tiene permiso para esta operación.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Producto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/notificaciones/usuario/{usuarioId}": {
+            "get": {
+                "tags": [
+                    "Notificaciones"
+                ],
+                "summary": "Listar notificaciones de usuario",
+                "description": "CLIENTE solo puede consultar su propia bandeja.",
+                "operationId": "listarNotificacionesPorUsuario",
+                "parameters": [
+                    {
+                        "name": "usuarioId",
+                        "in": "path",
+                        "description": "Identificador del usuario.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "400": {
+                        "description": "Datos inválidos o regla de negocio incumplida.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Notificacion"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "El rol o el usuario no tiene acceso a esta notificación.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Notificacion"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Listado de notificaciones.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Notificacion"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Falta un token JWT válido.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Notificacion"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Notificaciones"
+                ],
+                "summary": "Enviar notificación",
+                "description": "Crea una notificación para el usuario indicado. Disponible únicamente para GERENTE.",
+                "operationId": "enviarNotificacion",
+                "parameters": [
+                    {
+                        "name": "usuarioId",
+                        "in": "path",
+                        "description": "Identificador del usuario destinatario.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "requestBody": {
+                    "description": "Mensaje, tipo, fecha y estado de lectura.",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Notificacion"
+                            },
+                            "example": {
+                                "mensaje": "Control anual próximo",
+                                "tipo": "Recordatorio",
+                                "fecha": "2026-12-10T10:30:00",
+                                "leida": false
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "400": {
+                        "description": "Datos inválidos o regla de negocio incumplida.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Notificacion"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "El rol o el usuario no tiene acceso a esta notificación.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Notificacion"
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Notificación creada.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Notificacion"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Falta un token JWT válido.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Notificacion"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/mascotas/propietario/{propietarioId}": {
+            "get": {
+                "tags": [
+                    "Mascotas"
+                ],
+                "summary": "Listar mascotas por propietario",
+                "description": "CLIENTE recibe únicamente sus propias mascotas; personal veterinario, EMPLEADO y GERENTE pueden consultar el identificador indicado.",
+                "operationId": "listarMascotasPorPropietario",
+                "parameters": [
+                    {
+                        "name": "propietarioId",
+                        "in": "path",
+                        "description": "Identificador del propietario.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "401": {
+                        "$ref": "#/components/responses/NoAutenticado"
+                    },
+                    "200": {
+                        "description": "Listado de mascotas.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Mascota"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SinPermiso"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Mascotas"
+                ],
+                "summary": "Registrar mascota",
+                "description": "Crea una mascota asociada al propietario indicado. Para CLIENTE, se usa automáticamente su propio identificador.",
+                "operationId": "registrarMascota",
+                "parameters": [
+                    {
+                        "name": "propietarioId",
+                        "in": "path",
+                        "description": "Identificador del propietario.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "requestBody": {
+                    "description": "Datos de la mascota que se registrará.",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Mascota"
+                            },
+                            "example": {
+                                "nombre": "Luna",
+                                "especie": "Perro",
+                                "raza": "Mestiza",
+                                "fechaNacimiento": "2021-06-15",
+                                "sexo": "Hembra"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "400": {
+                        "description": "Falta el nombre o la especie, o el propietario no existe o no tiene rol CLIENTE.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                },
+                                "examples": {
+                                    "Sin nombre o especie": {
+                                        "description": "Sin nombre o especie",
+                                        "value": {
+                                            "timestamp": "2026-12-08T00:24:41.113Z",
+                                            "status": 400,
+                                            "error": "Bad Request",
+                                            "mensaje": "La mascota debe tener nombre y especie"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Mascota creada.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Mascota"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SinPermiso"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/expedientes": {
+            "post": {
+                "tags": [
+                    "Expedientes médicos"
+                ],
+                "summary": "Agregar registro médico",
+                "description": "Crea un registro clínico. VETERINARIO queda registrado como autor; GERENTE puede indicar el identificador.",
+                "operationId": "agregarRegistro",
+                "parameters": [
+                    {
+                        "name": "mascotaId",
+                        "in": "query",
+                        "description": "Identificador de la mascota.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    },
+                    {
+                        "name": "veterinarioId",
+                        "in": "query",
+                        "description": "Identificador del veterinario (utilizado por GERENTE).",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 2
+                    }
+                ],
+                "requestBody": {
+                    "description": "Datos del registro: fecha, descripción, diagnóstico y tratamiento.",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ExpedienteMedico"
+                            },
+                            "example": {
+                                "fecha": "2026-12-10T10:30:00",
+                                "descripcion": "Control anual",
+                                "diagnostico": "Buen estado general",
+                                "tratamiento": "Vacunación anual"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "400": {
+                        "description": "Datos inválidos o regla de negocio incumplida.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExpedienteMedico"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Falta un token JWT válido.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExpedienteMedico"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "El rol autenticado no tiene permiso para esta operación.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExpedienteMedico"
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Registro médico creado.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExpedienteMedico"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/citas": {
+            "post": {
+                "tags": [
+                    "Citas"
+                ],
+                "summary": "Agendar cita",
+                "description": "Agenda una cita para una mascota. CLIENTE solo puede usar una mascota propia.",
+                "operationId": "agendarCita",
+                "parameters": [
+                    {
+                        "name": "mascotaId",
+                        "in": "query",
+                        "description": "Identificador de la mascota.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    },
+                    {
+                        "name": "veterinarioId",
+                        "in": "query",
+                        "description": "Identificador del veterinario (usuario con rol VETERINARIO).",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 2
+                    },
+                    {
+                        "name": "fechaHora",
+                        "in": "query",
+                        "description": "Fecha y hora en formato ISO-8601 local.",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "2026-12-10T10:30:00"
+                    },
+                    {
+                        "name": "motivo",
+                        "in": "query",
+                        "description": "Motivo de la consulta.",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "Control anual"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Cita agendada correctamente.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Cita"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SinPermiso"
+                    },
+                    "400": {
+                        "description": "Datos inválidos: el veterinario no tiene rol VETERINARIO, la mascota no existe o el horario ya está ocupado.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                },
+                                "examples": {
+                                    "Horario ocupado": {
+                                        "description": "Horario ocupado",
+                                        "value": {
+                                            "timestamp": "2026-12-08T00:24:41.113Z",
+                                            "status": 400,
+                                            "error": "Bad Request",
+                                            "mensaje": "El veterinario ya tiene una cita agendada en ese horario"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/auth/registro": {
+            "post": {
+                "tags": [
+                    "Autenticación"
+                ],
+                "summary": "Registrar cliente",
+                "description": "Crea una cuenta nueva con rol CLIENTE y devuelve el perfil creado.",
+                "operationId": "registrar",
+                "requestBody": {
+                    "description": "Datos requeridos para crear el perfil de cliente.",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UsuarioRegistroRequest"
+                            },
+                            "example": {
+                                "email": "ana@petsalud.cl",
+                                "password": "Clave1234",
+                                "nombre": "Ana",
+                                "apellido": "Pérez",
+                                "telefono": "912345678",
+                                "direccion": "Calle 123"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "400": {
+                        "description": "Datos inválidos o correo ya registrado.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UsuarioResponse"
+                                }
+                            }
+                        }
+                    },
+                    "201": {
+                        "description": "Cuenta creada correctamente.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UsuarioResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/auth/login": {
+            "post": {
+                "tags": [
+                    "Autenticación"
+                ],
+                "summary": "Iniciar sesión",
+                "description": "Valida las credenciales y devuelve un token JWT para las rutas protegidas.",
+                "operationId": "login",
+                "requestBody": {
+                    "description": "Correo y contraseña registrados.",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LoginRequest"
+                            },
+                            "example": {
+                                "email": "ana@petsalud.cl",
+                                "password": "Clave1234"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "401": {
+                        "description": "Correo o contraseña incorrectos.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthResponse"
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Autenticación correcta; incluye el token Bearer y su vigencia.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/ventas/{id}": {
+            "get": {
+                "tags": [
+                    "Ventas"
+                ],
+                "summary": "Obtener venta",
+                "description": "Consulta una venta. CLIENTE solo puede acceder a sus propias ventas.",
+                "operationId": "obtenerVentaPorId",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identificador de la venta.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Venta encontrada.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Venta"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No existe una venta con ese identificador.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Venta"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Productos o datos inválidos para la venta.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Venta"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "El rol o el usuario no tiene acceso a estas ventas.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Venta"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Falta un token JWT válido.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Venta"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/ventas/usuario/{usuarioId}": {
+            "get": {
+                "tags": [
+                    "Ventas"
+                ],
+                "summary": "Listar ventas de usuario",
+                "description": "CLIENTE recibe únicamente su historial; EMPLEADO y GERENTE consultan el usuario indicado.",
+                "operationId": "listarVentasPorUsuario",
+                "parameters": [
+                    {
+                        "name": "usuarioId",
+                        "in": "path",
+                        "description": "Identificador del usuario.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "400": {
+                        "description": "Productos o datos inválidos para la venta.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Venta"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "El rol o el usuario no tiene acceso a estas ventas.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Venta"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Falta un token JWT válido.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Venta"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Listado de ventas.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Venta"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/usuarios": {
+            "get": {
+                "tags": [
+                    "Usuarios"
+                ],
+                "summary": "Listar usuarios",
+                "description": "Devuelve los perfiles registrados. Disponible únicamente para GERENTE.",
+                "operationId": "listarUsuarios",
+                "responses": {
+                    "200": {
+                        "description": "Listado de usuarios.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/UsuarioResponse"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Falta un token JWT válido.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/UsuarioResponse"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "El rol autenticado no tiene permiso para esta operación.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/UsuarioResponse"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Datos inválidos o rol no permitido.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/UsuarioResponse"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/recompensas/{id}": {
+            "get": {
+                "tags": [
+                    "Recompensas"
+                ],
+                "summary": "Obtener recompensa",
+                "description": "Consulta una recompensa; CLIENTE solo puede consultar las propias.",
+                "operationId": "obtenerRecompensaPorId",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identificador de la recompensa.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "400": {
+                        "description": "Datos inválidos o regla de negocio incumplida.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Recompensa"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "El rol o el usuario no tiene acceso a esta recompensa.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Recompensa"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No existe una recompensa con ese identificador.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Recompensa"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Falta un token JWT válido.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Recompensa"
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Recompensa encontrada.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Recompensa"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Recompensas"
+                ],
+                "summary": "Eliminar recompensa",
+                "description": "Elimina una recompensa. Disponible únicamente para GERENTE.",
+                "operationId": "eliminarRecompensa",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identificador de la recompensa.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "400": {
+                        "description": "Datos inválidos o regla de negocio incumplida."
+                    },
+                    "204": {
+                        "description": "Recompensa eliminada."
+                    },
+                    "403": {
+                        "description": "El rol o el usuario no tiene acceso a esta recompensa."
+                    },
+                    "401": {
+                        "description": "Falta un token JWT válido."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/proveedores/{id}": {
+            "get": {
+                "tags": [
+                    "Proveedores"
+                ],
+                "summary": "Obtener proveedor",
+                "description": "Busca un proveedor por identificador.",
+                "operationId": "obtenerProveedor",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identificador del proveedor.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "400": {
+                        "description": "Datos inválidos o regla de negocio incumplida.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Proveedor"
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Proveedor encontrado.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Proveedor"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Falta un token JWT válido.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Proveedor"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "El rol autenticado no tiene permiso para esta operación.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Proveedor"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No existe un proveedor con ese identificador.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Proveedor"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Proveedores"
+                ],
+                "summary": "Eliminar proveedor",
+                "description": "Elimina un proveedor según las reglas de negocio. Disponible únicamente para GERENTE.",
+                "operationId": "eliminarProveedor",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identificador del proveedor.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "400": {
+                        "description": "Datos inválidos o regla de negocio incumplida."
+                    },
+                    "204": {
+                        "description": "Proveedor eliminado."
+                    },
+                    "401": {
+                        "description": "Falta un token JWT válido."
+                    },
+                    "403": {
+                        "description": "El rol autenticado no tiene permiso para esta operación."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/proveedores/{id}/productos": {
+            "get": {
+                "tags": [
+                    "Proveedores"
+                ],
+                "summary": "Listar productos de proveedor",
+                "description": "Lista productos asociados a un proveedor.",
+                "operationId": "listarProductos",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identificador del proveedor.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "400": {
+                        "description": "Datos inválidos o regla de negocio incumplida.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Producto"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Listado de productos.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Producto"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Falta un token JWT válido.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Producto"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "El rol autenticado no tiene permiso para esta operación.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Producto"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/productos/stock-bajo": {
+            "get": {
+                "tags": [
+                    "Productos"
+                ],
+                "summary": "Consultar stock bajo",
+                "description": "Lista productos con stock inferior al umbral indicado. Disponible para EMPLEADO y GERENTE.",
+                "operationId": "listarProductosConStockBajo",
+                "parameters": [
+                    {
+                        "name": "cantidad",
+                        "in": "query",
+                        "description": "Umbral de unidades para considerar stock bajo.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32"
+                        },
+                        "example": 5
+                    }
+                ],
+                "responses": {
+                    "400": {
+                        "description": "Datos inválidos o regla de negocio incumplida.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Producto"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Falta un token JWT válido.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Producto"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Listado de productos bajo el umbral.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Producto"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "El rol autenticado no tiene permiso para esta operación.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Producto"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/productos/categoria": {
+            "get": {
+                "tags": [
+                    "Productos"
+                ],
+                "summary": "Listar productos por categoría",
+                "description": "Filtra los productos por el nombre exacto de su categoría.",
+                "operationId": "listarProductosPorCategoria",
+                "parameters": [
+                    {
+                        "name": "categoria",
+                        "in": "query",
+                        "description": "Categoría que se consultará.",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "Alimentos"
+                    }
+                ],
+                "responses": {
+                    "400": {
+                        "description": "Datos inválidos o regla de negocio incumplida.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Producto"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Falta un token JWT válido.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Producto"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "El rol autenticado no tiene permiso para esta operación.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Producto"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Listado de productos de la categoría.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Producto"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/notificaciones/{id}": {
+            "get": {
+                "tags": [
+                    "Notificaciones"
+                ],
+                "summary": "Obtener notificación",
+                "description": "Consulta una notificación; CLIENTE solo puede consultar las propias.",
+                "operationId": "obtenerNotificacionPorId",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identificador de la notificación.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "400": {
+                        "description": "Datos inválidos o regla de negocio incumplida.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Notificacion"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "El rol o el usuario no tiene acceso a esta notificación.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Notificacion"
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Notificación encontrada.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Notificacion"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No existe una notificación con ese identificador.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Notificacion"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Falta un token JWT válido.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Notificacion"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Notificaciones"
+                ],
+                "summary": "Eliminar notificación",
+                "description": "Elimina una notificación que el usuario autenticado puede gestionar.",
+                "operationId": "eliminarNotificacion",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identificador de la notificación.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "400": {
+                        "description": "Datos inválidos o regla de negocio incumplida."
+                    },
+                    "403": {
+                        "description": "El rol o el usuario no tiene acceso a esta notificación."
+                    },
+                    "401": {
+                        "description": "Falta un token JWT válido."
+                    },
+                    "204": {
+                        "description": "Notificación eliminada."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/notificaciones/usuario/{usuarioId}/no-leidas": {
+            "get": {
+                "tags": [
+                    "Notificaciones"
+                ],
+                "summary": "Listar notificaciones no leídas",
+                "description": "Devuelve las notificaciones pendientes de lectura del usuario.",
+                "operationId": "listarNotificacionesNoLeidas",
+                "parameters": [
+                    {
+                        "name": "usuarioId",
+                        "in": "path",
+                        "description": "Identificador del usuario.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "400": {
+                        "description": "Datos inválidos o regla de negocio incumplida.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Notificacion"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "El rol o el usuario no tiene acceso a esta notificación.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Notificacion"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Listado de notificaciones no leídas.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Notificacion"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Falta un token JWT válido.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Notificacion"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/expedientes/{id}": {
+            "get": {
+                "tags": [
+                    "Expedientes médicos"
+                ],
+                "summary": "Obtener registro médico",
+                "description": "Busca un registro clínico por identificador.",
+                "operationId": "obtenerRegistroPorId",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identificador del expediente.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "400": {
+                        "description": "Datos inválidos o regla de negocio incumplida.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExpedienteMedico"
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Registro encontrado.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExpedienteMedico"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Falta un token JWT válido.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExpedienteMedico"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No existe un registro con ese identificador.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExpedienteMedico"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "El rol autenticado no tiene permiso para esta operación.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExpedienteMedico"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Expedientes médicos"
+                ],
+                "summary": "Eliminar registro médico",
+                "description": "Elimina un registro del historial clínico.",
+                "operationId": "eliminarRegistro",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identificador del expediente.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "400": {
+                        "description": "Datos inválidos o regla de negocio incumplida."
+                    },
+                    "204": {
+                        "description": "Registro médico eliminado."
+                    },
+                    "401": {
+                        "description": "Falta un token JWT válido."
+                    },
+                    "403": {
+                        "description": "El rol autenticado no tiene permiso para esta operación."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/expedientes/mascota/{mascotaId}": {
+            "get": {
+                "tags": [
+                    "Expedientes médicos"
+                ],
+                "summary": "Listar registros médicos de mascota",
+                "description": "Devuelve el historial clínico asociado a una mascota.",
+                "operationId": "listarRegistrosPorMascota",
+                "parameters": [
+                    {
+                        "name": "mascotaId",
+                        "in": "path",
+                        "description": "Identificador de la mascota.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "400": {
+                        "description": "Datos inválidos o regla de negocio incumplida.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ExpedienteMedico"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Falta un token JWT válido.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ExpedienteMedico"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Listado de registros médicos.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ExpedienteMedico"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "El rol autenticado no tiene permiso para esta operación.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ExpedienteMedico"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/citas/{id}": {
+            "get": {
+                "tags": [
+                    "Citas"
+                ],
+                "summary": "Obtener cita",
+                "description": "Busca una cita por identificador; el cliente solo puede consultar citas de sus mascotas.",
+                "operationId": "obtenerCitaPorId",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identificador de la cita.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "404": {
+                        "description": "No existe una cita con ese identificador (personal de la clínica; a un CLIENTE se le responde 403). Sin cuerpo."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NoAutenticado"
+                    },
+                    "200": {
+                        "description": "Cita encontrada.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Cita"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SinPermiso"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Citas"
+                ],
+                "summary": "Eliminar cita",
+                "description": "Elimina definitivamente el registro de la cita, cualquiera sea su estado (no la marca como Cancelada). Para dejar constancia de una cancelación use PUT /api/citas/{id}/estado. CLIENTE solo puede eliminar citas de sus mascotas.",
+                "operationId": "cancelarCita",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identificador de la cita.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Cita eliminada. También se responde 204 si el identificador no existe y el usuario es personal de la clínica."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SinPermiso"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/citas/veterinario/{veterinarioId}": {
+            "get": {
+                "tags": [
+                    "Citas"
+                ],
+                "summary": "Listar citas de un veterinario",
+                "description": "Consulta la agenda del veterinario indicado. Disponible para EMPLEADO, VETERINARIO y GERENTE.",
+                "operationId": "listarCitasPorVeterinario",
+                "parameters": [
+                    {
+                        "name": "veterinarioId",
+                        "in": "path",
+                        "description": "Identificador del veterinario.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 2
+                    }
+                ],
+                "responses": {
+                    "401": {
+                        "$ref": "#/components/responses/NoAutenticado"
+                    },
+                    "200": {
+                        "description": "Listado de citas.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Cita"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SinPermiso"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/citas/mascota/{mascotaId}": {
+            "get": {
+                "tags": [
+                    "Citas"
+                ],
+                "summary": "Listar citas de una mascota",
+                "description": "Devuelve las citas asociadas a la mascota; CLIENTE solo puede consultar sus mascotas.",
+                "operationId": "listarCitasPorMascota",
+                "parameters": [
+                    {
+                        "name": "mascotaId",
+                        "in": "path",
+                        "description": "Identificador de la mascota.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Listado de citas. Lista vacía si la mascota no tiene citas o no existe (personal de la clínica).",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Cita"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SinPermiso"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/citas/entre-fechas": {
+            "get": {
+                "tags": [
+                    "Citas"
+                ],
+                "summary": "Buscar citas por rango de fechas",
+                "description": "Devuelve las citas cuya fecha se encuentra entre inicio y fin.",
+                "operationId": "listarCitasEntreFechas",
+                "parameters": [
+                    {
+                        "name": "inicio",
+                        "in": "query",
+                        "description": "Inicio del rango en formato ISO-8601 local.",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "2026-12-01T00:00:00"
+                    },
+                    {
+                        "name": "fin",
+                        "in": "query",
+                        "description": "Fin del rango en formato ISO-8601 local.",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "2026-12-31T23:59:59"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Listado de citas del rango.",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Cita"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SinPermiso"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "ErrorResponse": {
+                "type": "object",
+                "properties": {
+                    "timestamp": {
+                        "type": "string",
+                        "description": "Instante del error en UTC (ISO-8601).",
+                        "example": "2026-12-08T00:24:41.113Z"
+                    },
+                    "status": {
+                        "type": "integer",
+                        "description": "Código de estado HTTP.",
+                        "format": "int32",
+                        "example": 400
+                    },
+                    "error": {
+                        "type": "string",
+                        "description": "Nombre del estado HTTP.",
+                        "example": "Bad Request"
+                    },
+                    "mensaje": {
+                        "type": "string",
+                        "description": "Explicación del error para quien consume la API.",
+                        "example": "El veterinario ya tiene una cita agendada en ese horario"
+                    },
+                    "ruta": {
+                        "type": "string",
+                        "description": "Ruta solicitada. Solo aparece en los errores 401 y 403.",
+                        "nullable": true,
+                        "example": "/api/citas/1/estado"
+                    }
+                },
+                "description": "Cuerpo de las respuestas de error 400, 401 y 403."
+            },
+            "Usuario": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "nombre": {
+                        "type": "string"
+                    },
+                    "apellido": {
+                        "type": "string"
+                    },
+                    "telefono": {
+                        "type": "string"
+                    },
+                    "direccion": {
+                        "type": "string"
+                    },
+                    "rol": {
+                        "type": "string",
+                        "enum": [
+                            "CLIENTE",
+                            "EMPLEADO",
+                            "VETERINARIO",
+                            "GERENTE"
+                        ]
+                    }
+                }
+            },
+            "UsuarioResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "nombre": {
+                        "type": "string"
+                    },
+                    "apellido": {
+                        "type": "string"
+                    },
+                    "telefono": {
+                        "type": "string"
+                    },
+                    "direccion": {
+                        "type": "string"
+                    },
+                    "rol": {
+                        "type": "string",
+                        "enum": [
+                            "CLIENTE",
+                            "EMPLEADO",
+                            "VETERINARIO",
+                            "GERENTE"
+                        ]
+                    }
+                },
+                "description": "Perfil público de usuario; no incluye la contraseña."
+            },
+            "CambioRolRequest": {
+                "type": "object",
+                "properties": {
+                    "rol": {
+                        "type": "string",
+                        "description": "Rol objetivo: CLIENTE, EMPLEADO, VETERINARIO o GERENTE.",
+                        "example": "VETERINARIO",
+                        "enum": [
+                            "CLIENTE",
+                            "EMPLEADO",
+                            "VETERINARIO",
+                            "GERENTE"
+                        ]
+                    }
+                },
+                "description": "Rol que se asignará a la cuenta."
+            },
+            "Producto": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "nombre": {
+                        "type": "string"
+                    },
+                    "descripcion": {
+                        "type": "string"
+                    },
+                    "precio": {
+                        "type": "number"
+                    },
+                    "stock": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "categoria": {
+                        "type": "string"
+                    },
+                    "proveedor": {
+                        "$ref": "#/components/schemas/Proveedor"
+                    }
+                }
+            },
+            "Proveedor": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "nombre": {
+                        "type": "string"
+                    },
+                    "rut": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "telefono": {
+                        "type": "string"
+                    }
+                }
+            },
+            "Mascota": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "nombre": {
+                        "type": "string"
+                    },
+                    "especie": {
+                        "type": "string"
+                    },
+                    "raza": {
+                        "type": "string"
+                    },
+                    "fechaNacimiento": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "sexo": {
+                        "type": "string"
+                    },
+                    "propietario": {
+                        "$ref": "#/components/schemas/Usuario"
+                    }
+                }
+            },
+            "Cita": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "fechaHora": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "estado": {
+                        "type": "string"
+                    },
+                    "motivo": {
+                        "type": "string"
+                    },
+                    "mascota": {
+                        "$ref": "#/components/schemas/Mascota"
+                    },
+                    "veterinario": {
+                        "$ref": "#/components/schemas/Usuario"
+                    }
+                }
+            },
+            "Venta": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "fecha": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "total": {
+                        "type": "number"
+                    },
+                    "usuario": {
+                        "$ref": "#/components/schemas/Usuario"
+                    },
+                    "productos": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Producto"
+                        }
+                    }
+                }
+            },
+            "Recompensa": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "puntos": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "descripcion": {
+                        "type": "string"
+                    },
+                    "fecha": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "usuario": {
+                        "$ref": "#/components/schemas/Usuario"
+                    }
+                }
+            },
+            "Notificacion": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "mensaje": {
+                        "type": "string"
+                    },
+                    "tipo": {
+                        "type": "string"
+                    },
+                    "fecha": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "leida": {
+                        "type": "boolean"
+                    },
+                    "usuario": {
+                        "$ref": "#/components/schemas/Usuario"
+                    }
+                }
+            },
+            "ExpedienteMedico": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "fecha": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "descripcion": {
+                        "type": "string"
+                    },
+                    "diagnostico": {
+                        "type": "string"
+                    },
+                    "tratamiento": {
+                        "type": "string"
+                    },
+                    "mascota": {
+                        "$ref": "#/components/schemas/Mascota"
+                    },
+                    "veterinario": {
+                        "$ref": "#/components/schemas/Usuario"
+                    }
+                }
+            },
+            "UsuarioRegistroRequest": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "description": "Correo electrónico único.",
+                        "example": "ana@petsalud.cl"
+                    },
+                    "password": {
+                        "type": "string",
+                        "description": "Contraseña de al menos 8 caracteres.",
+                        "format": "password",
+                        "example": "Clave1234"
+                    },
+                    "nombre": {
+                        "type": "string",
+                        "description": "Nombre del cliente.",
+                        "example": "Ana"
+                    },
+                    "apellido": {
+                        "type": "string",
+                        "description": "Apellido del cliente.",
+                        "example": "Pérez"
+                    },
+                    "telefono": {
+                        "type": "string",
+                        "description": "Teléfono de contacto.",
+                        "example": "912345678"
+                    },
+                    "direccion": {
+                        "type": "string",
+                        "description": "Dirección del cliente.",
+                        "example": "Calle 123"
+                    }
+                },
+                "description": "Datos para registrar una cuenta con rol CLIENTE."
+            },
+            "LoginRequest": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "description": "Correo electrónico de la cuenta.",
+                        "example": "ana@petsalud.cl"
+                    },
+                    "password": {
+                        "type": "string",
+                        "description": "Contraseña de la cuenta.",
+                        "format": "password",
+                        "example": "Clave1234"
+                    }
+                },
+                "description": "Credenciales para iniciar sesión."
+            },
+            "AuthResponse": {
+                "type": "object",
+                "properties": {
+                    "token": {
+                        "type": "string"
+                    },
+                    "tipo": {
+                        "type": "string"
+                    },
+                    "expiraEnMs": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "rol": {
+                        "type": "string",
+                        "enum": [
+                            "CLIENTE",
+                            "EMPLEADO",
+                            "VETERINARIO",
+                            "GERENTE"
+                        ]
+                    }
+                },
+                "description": "Token JWT y datos básicos de la cuenta autenticada."
+            }
+        },
+        "responses": {
+            "NoAutenticado": {
+                "description": "Falta el token JWT, es inválido o expiró.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ErrorResponse"
+                        },
+                        "examples": {
+                            "ejemplo": {
+                                "value": {
+                                    "timestamp": "2026-12-08T00:24:41.113Z",
+                                    "status": 401,
+                                    "error": "Unauthorized",
+                                    "mensaje": "Se requiere un token válido. Inicie sesión en /api/auth/login.",
+                                    "ruta": "/api/mascotas/1"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "SinPermiso": {
+                "description": "El rol del usuario no permite la operación, o el recurso no le pertenece (CLIENTE).",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ErrorResponse"
+                        },
+                        "examples": {
+                            "ejemplo": {
+                                "value": {
+                                    "timestamp": "2026-12-08T00:24:41.113Z",
+                                    "status": 403,
+                                    "error": "Forbidden",
+                                    "mensaje": "No tiene permisos para acceder a este recurso.",
+                                    "ruta": "/api/citas/1/estado"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "description": "Token JWT obtenido en POST /api/auth/login.",
+                "scheme": "bearer",
+                "bearerFormat": "JWT"
+            }
+        }
+    }
+}

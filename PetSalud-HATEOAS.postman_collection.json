@@ -1,0 +1,627 @@
+{
+  "info": {
+    "name": "PetSalud HATEOAS - Semana 8",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "gerenteEmail",
+      "value": "gerente@petsalud.cl"
+    },
+    {
+      "key": "gerentePassword",
+      "value": "ClaveGerente123"
+    }
+  ],
+  "item": [
+    {
+      "name": "01. Login GERENTE",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"{{gerenteEmail}}\", \"password\": \"{{gerentePassword}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('estado 200', () => pm.response.to.have.status(200));",
+              "if (pm.response.code < 300) pm.collectionVariables.set('tokenGerente', pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Registrar cliente",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/registro",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"cliente{{$timestamp}}@petsalud.cl\", \"password\": \"Clave1234\", \"nombre\": \"Ana\", \"apellido\": \"Pérez\", \"direccion\": \"Calle 123\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('estado 201', () => pm.response.to.have.status(201));",
+              "pm.test('incluye _links', () => ['login'].forEach(l => pm.expect(pm.response.json()._links).to.have.property(l)));",
+              "if (pm.response.code < 300) pm.collectionVariables.set('clienteId', pm.response.json().id);",
+              "if (pm.response.code === 201) pm.collectionVariables.set('clienteEmail', pm.response.json().email);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Login cliente",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"{{clienteEmail}}\", \"password\": \"Clave1234\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('estado 200', () => pm.response.to.have.status(200));",
+              "if (pm.response.code < 300) pm.collectionVariables.set('tokenCliente', pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Registrar veterinario",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/registro",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"vet{{$timestamp}}@petsalud.cl\", \"password\": \"Clave1234\", \"nombre\": \"Vera\", \"apellido\": \"Pérez\", \"direccion\": \"Calle 123\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('estado 201', () => pm.response.to.have.status(201));",
+              "if (pm.response.code < 300) pm.collectionVariables.set('vetId', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05. Asignar rol VETERINARIO",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenGerente}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/usuarios/{{vetId}}/rol",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"rol\": \"VETERINARIO\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('estado 200', () => pm.response.to.have.status(200));",
+              "pm.test('incluye _links', () => ['self'].forEach(l => pm.expect(pm.response.json()._links).to.have.property(l)));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06. Crear mascota",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenGerente}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/mascotas/propietario/{{clienteId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombre\": \"Luna\", \"especie\": \"Perro\", \"raza\": \"Mestiza\", \"sexo\": \"Hembra\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('estado 201', () => pm.response.to.have.status(201));",
+              "pm.test('incluye _links', () => ['self','citas','expedientes'].forEach(l => pm.expect(pm.response.json()._links).to.have.property(l)));",
+              "if (pm.response.code < 300) pm.collectionVariables.set('mascotaId', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07. Agendar cita",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenGerente}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/citas",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"mascotaId\": \"{{mascotaId}}\", \"veterinarioId\": \"{{vetId}}\", \"fechaHora\": \"2026-12-15T10:30:00\", \"motivo\": \"Control\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('estado 201', () => pm.response.to.have.status(201));",
+              "pm.test('incluye _links', () => ['self','mascota','completar','cancelar'].forEach(l => pm.expect(pm.response.json()._links).to.have.property(l)));",
+              "if (pm.response.code < 300) pm.collectionVariables.set('citaId', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08. Listar citas",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenGerente}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/citas"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('estado 200', () => pm.response.to.have.status(200));",
+              "pm.test('incluye _links', () => ['self'].forEach(l => pm.expect(pm.response.json()._links).to.have.property(l)));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09. Obtener cita",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenGerente}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/citas/{{citaId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('estado 200', () => pm.response.to.have.status(200));",
+              "pm.test('incluye _links', () => ['self','mascota','expedientes-de-la-mascota'].forEach(l => pm.expect(pm.response.json()._links).to.have.property(l)));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Cita vista por CLIENTE",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenCliente}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/citas/{{citaId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('estado 200', () => pm.response.to.have.status(200));",
+              "pm.test('incluye _links', () => ['self','mascota'].forEach(l => pm.expect(pm.response.json()._links).to.have.property(l)));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. Crear expediente",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenGerente}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/expedientes?mascotaId={{mascotaId}}&veterinarioId={{vetId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"descripcion\": \"Control anual\", \"diagnostico\": \"Buen estado\", \"tratamiento\": \"Vacuna\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('estado 201', () => pm.response.to.have.status(201));",
+              "pm.test('incluye _links', () => ['self','mascota'].forEach(l => pm.expect(pm.response.json()._links).to.have.property(l)));",
+              "if (pm.response.code < 300) pm.collectionVariables.set('expedienteId', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12. Listar expedientes",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenGerente}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/expedientes"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('estado 200', () => pm.response.to.have.status(200));",
+              "pm.test('incluye _links', () => ['self'].forEach(l => pm.expect(pm.response.json()._links).to.have.property(l)));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13. Obtener expediente",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenGerente}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/expedientes/{{expedienteId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('estado 200', () => pm.response.to.have.status(200));",
+              "pm.test('incluye _links', () => ['self','mascota','historial-de-la-mascota'].forEach(l => pm.expect(pm.response.json()._links).to.have.property(l)));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14. Crear producto",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenGerente}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/productos",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombre\": \"Alimento {{$timestamp}}\", \"precio\": 25990, \"stock\": 20, \"categoria\": \"Alimentos\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('estado 201', () => pm.response.to.have.status(201));",
+              "pm.test('incluye _links', () => ['self','productos'].forEach(l => pm.expect(pm.response.json()._links).to.have.property(l)));",
+              "if (pm.response.code < 300) pm.collectionVariables.set('productoId', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15. Registrar venta",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenGerente}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/ventas?usuarioId={{clienteId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "[{{productoId}}]"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('estado 201', () => pm.response.to.have.status(201));",
+              "pm.test('incluye _links', () => ['self','productos'].forEach(l => pm.expect(pm.response.json()._links).to.have.property(l)));",
+              "if (pm.response.code < 300) pm.collectionVariables.set('ventaId', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16. Listar ventas",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenGerente}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/ventas"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('estado 200', () => pm.response.to.have.status(200));",
+              "pm.test('incluye _links', () => ['self'].forEach(l => pm.expect(pm.response.json()._links).to.have.property(l)));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17. Asignar recompensa",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenGerente}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/recompensas/usuario/{{clienteId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"puntos\": 100, \"descripcion\": \"Compra de alimento\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('estado 201', () => pm.response.to.have.status(201));",
+              "pm.test('incluye _links', () => ['self','usuario'].forEach(l => pm.expect(pm.response.json()._links).to.have.property(l)));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18. Cita sin token (401)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/citas/{{citaId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('estado 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19. Listar citas como CLIENTE (403)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenCliente}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/citas"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('estado 403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20. Fecha inválida (400)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenGerente}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/citas/entre-fechas?inicio=ayer&fin=hoy"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('estado 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21. Mascota inexistente (404)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenGerente}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/mascotas/999999"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('estado 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22. Mascota sin nombre (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenGerente}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/mascotas/propietario/{{clienteId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"especie\": \"Perro\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('estado 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
