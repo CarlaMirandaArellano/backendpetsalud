@@ -1,5 +1,6 @@
 package com.petsalud.backendpetsalud.service;
 
+import com.petsalud.backendpetsalud.exception.RecursoNoEncontradoException;
 import com.petsalud.backendpetsalud.entity.Cita;
 import com.petsalud.backendpetsalud.entity.Mascota;
 import com.petsalud.backendpetsalud.entity.Rol;
@@ -30,10 +31,10 @@ public class CitaServiceImpl implements CitaService {
     @Override
     public Cita agendarCita(Long mascotaId, Long veterinarioId, LocalDateTime fechaHora, String motivo) {
         Mascota mascota = mascotaRepository.findById(mascotaId)
-                .orElseThrow(() -> new IllegalArgumentException("Mascota no encontrada"));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Mascota no encontrada"));
 
         Usuario veterinario = usuarioRepository.findById(veterinarioId)
-                .orElseThrow(() -> new IllegalArgumentException("Veterinario no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Veterinario no encontrado"));
         if (veterinario.getRol() != Rol.VETERINARIO) {
             throw new IllegalArgumentException("El usuario seleccionado no corresponde a un veterinario (rol VETERINARIO)");
         }
@@ -58,6 +59,11 @@ public class CitaServiceImpl implements CitaService {
     }
 
     @Override
+    public List<Cita> listarCitas() {
+        return citaRepository.findAll();
+    }
+
+    @Override
     public Optional<Cita> obtenerCitaPorId(Long id) {
         return citaRepository.findById(id);
     }
@@ -67,7 +73,7 @@ public class CitaServiceImpl implements CitaService {
         return citaRepository.findById(id).map(cita -> {
             cita.setEstado(nuevoEstado);
             return citaRepository.save(cita);
-        }).orElseThrow(() -> new IllegalArgumentException("Cita no encontrada"));
+        }).orElseThrow(() -> new RecursoNoEncontradoException("Cita no encontrada"));
     }
 
     @Override

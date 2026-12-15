@@ -1,5 +1,6 @@
 package com.petsalud.backendpetsalud.entity;
 
+import org.springframework.hateoas.server.core.Relation;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -16,6 +17,7 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@Relation(collectionRelation = "mascotas", itemRelation = "mascota")
 public class Mascota {
 
     @Id

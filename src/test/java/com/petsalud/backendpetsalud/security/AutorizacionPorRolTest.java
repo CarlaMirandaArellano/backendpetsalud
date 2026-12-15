@@ -9,6 +9,10 @@ import com.petsalud.backendpetsalud.entity.Producto;
 import com.petsalud.backendpetsalud.entity.Rol;
 import com.petsalud.backendpetsalud.entity.Usuario;
 import com.petsalud.backendpetsalud.entity.Venta;
+import com.petsalud.backendpetsalud.hateoas.ExpedienteMedicoModelAssembler;
+import com.petsalud.backendpetsalud.hateoas.ProductoModelAssembler;
+import com.petsalud.backendpetsalud.hateoas.ProveedorModelAssembler;
+import com.petsalud.backendpetsalud.hateoas.VentaModelAssembler;
 import com.petsalud.backendpetsalud.service.ProductoService;
 import com.petsalud.backendpetsalud.service.ExpedienteMedicoService;
 import com.petsalud.backendpetsalud.service.ProveedorService;
@@ -42,7 +46,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest({ProductoController.class, VentaController.class, ExpedienteMedicoController.class,
         ProveedorController.class})
 @Import({SecurityConfig.class, JwtUtil.class, JwtAuthenticationFilter.class,
-        JsonAuthenticationEntryPoint.class, JsonAccessDeniedHandler.class})
+        JsonAuthenticationEntryPoint.class, JsonAccessDeniedHandler.class,
+        ProductoModelAssembler.class, VentaModelAssembler.class, ExpedienteMedicoModelAssembler.class,
+        ProveedorModelAssembler.class})
 @TestPropertySource(properties = {
         "jwt.secret=Y2xhdmUtZGUtcHJ1ZWJhLWRlLTMyLWJ5dGVzLW1pbiE=",
         "jwt.expiration-ms=60000"
@@ -181,7 +187,7 @@ class AutorizacionPorRolTest {
         var respuesta = mockMvc.perform(solicitud);
 
         // Assert
-        respuesta.andExpect(status().isOk());
+        respuesta.andExpect(status().isCreated());
     }
 
     @Test
@@ -213,7 +219,7 @@ class AutorizacionPorRolTest {
         var respuesta = mockMvc.perform(solicitud);
 
         // Assert
-        respuesta.andExpect(status().isOk());
+        respuesta.andExpect(status().isCreated());
         verify(ventaService).realizarVenta(7L, List.of(1L));
     }
 
@@ -229,7 +235,7 @@ class AutorizacionPorRolTest {
         var respuesta = mockMvc.perform(solicitud);
 
         // Assert
-        respuesta.andExpect(status().isOk());
+        respuesta.andExpect(status().isCreated());
         verify(ventaService).realizarVenta(7L, List.of(1L));
     }
 
@@ -298,7 +304,7 @@ class AutorizacionPorRolTest {
         var respuesta = mockMvc.perform(solicitud);
 
         // Assert
-        respuesta.andExpect(status().isOk());
+        respuesta.andExpect(status().isCreated());
         verify(expedienteMedicoService).agregarRegistro(eq(10L), eq(5L), any());
     }
 

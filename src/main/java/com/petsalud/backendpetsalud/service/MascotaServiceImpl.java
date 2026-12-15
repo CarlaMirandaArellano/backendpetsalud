@@ -1,5 +1,6 @@
 package com.petsalud.backendpetsalud.service;
 
+import com.petsalud.backendpetsalud.exception.RecursoNoEncontradoException;
 import com.petsalud.backendpetsalud.entity.Mascota;
 import com.petsalud.backendpetsalud.entity.Rol;
 import com.petsalud.backendpetsalud.entity.Usuario;
@@ -28,7 +29,7 @@ public class MascotaServiceImpl implements MascotaService {
         }
 
         Usuario propietario = usuarioRepository.findById(propietarioId)
-                .orElseThrow(() -> new IllegalArgumentException("Propietario no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Propietario no encontrado"));
         if (propietario.getRol() != Rol.CLIENTE) {
             throw new IllegalArgumentException("El propietario de una mascota debe tener rol CLIENTE");
         }
@@ -51,7 +52,7 @@ public class MascotaServiceImpl implements MascotaService {
             mascota.setFechaNacimiento(mascotaActualizada.getFechaNacimiento());
             mascota.setSexo(mascotaActualizada.getSexo());
             return mascotaRepository.save(mascota);
-        }).orElseThrow(() -> new IllegalArgumentException("Mascota no encontrada"));
+        }).orElseThrow(() -> new RecursoNoEncontradoException("Mascota no encontrada"));
     }
 
     @Override

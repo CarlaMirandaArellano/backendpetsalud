@@ -1,5 +1,6 @@
 package com.petsalud.backendpetsalud.service;
 
+import com.petsalud.backendpetsalud.exception.RecursoNoEncontradoException;
 import com.petsalud.backendpetsalud.entity.ExpedienteMedico;
 import com.petsalud.backendpetsalud.entity.Mascota;
 import com.petsalud.backendpetsalud.entity.Rol;
@@ -38,10 +39,10 @@ public class ExpedienteMedicoServiceImpl implements ExpedienteMedicoService {
         }
 
         Mascota mascota = mascotaRepository.findById(mascotaId)
-                .orElseThrow(() -> new IllegalArgumentException("Mascota no encontrada"));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Mascota no encontrada"));
 
         Usuario veterinario = usuarioRepository.findById(veterinarioId)
-                .orElseThrow(() -> new IllegalArgumentException("Veterinario no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Veterinario no encontrado"));
         if (veterinario.getRol() != Rol.VETERINARIO) {
             throw new IllegalArgumentException("El registro médico debe ser realizado por un VETERINARIO");
         }
@@ -51,6 +52,11 @@ public class ExpedienteMedicoServiceImpl implements ExpedienteMedicoService {
         registro.setFecha(LocalDateTime.now());
 
         return expedienteMedicoRepository.save(registro);
+    }
+
+    @Override
+    public List<ExpedienteMedico> listarRegistros() {
+        return expedienteMedicoRepository.findAll();
     }
 
     @Override

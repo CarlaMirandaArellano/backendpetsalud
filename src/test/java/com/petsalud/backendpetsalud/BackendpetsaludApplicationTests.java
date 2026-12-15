@@ -1,12 +1,16 @@
 package com.petsalud.backendpetsalud;
 
+import org.springframework.http.MediaType;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.hamcrest.Matchers.hasItems;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -72,6 +76,31 @@ class BackendpetsaludApplicationTests {
 	void swaggerUiIsPublic() throws Exception {
 		mockMvc.perform(get("/swagger-ui.html"))
 				.andExpect(status().is3xxRedirection());
+	}
+
+	@Test
+	void elContratoExigeLosCamposObligatorios() throws Exception {
+		mockMvc.perform(get("/v3/api-docs"))
+				.andExpect(jsonPath("$.components.schemas.MascotaRequest.required",
+						hasItems("nombre", "especie")))
+				.andExpect(jsonPath("$.components.schemas.CitaRequest.required",
+						hasItems("mascotaId", "veterinarioId", "fechaHora", "motivo")));
+	}
+
+	@Test
+	void recursoInexistenteResponde404ConErrorResponse() throws Exception {
+		mockMvc.perform(get("/api/mascotas/999").with(user("gerente").roles("GERENTE")))
+				.andExpect(status().isNotFound())
+				.andExpect(jsonPath("$.mensaje").value("Mascota no encontrada"));
+	}
+
+	@Test
+	void mascotaSinNombreResponde400() throws Exception {
+		mockMvc.perform(post("/api/mascotas/propietario/1").with(user("gerente").roles("GERENTE"))
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("{\"especie\":\"Perro\"}"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.mensaje").exists());
 	}
 
 }

@@ -52,6 +52,11 @@ Invoke-WebRequest http://localhost:8080/v3/api-docs -OutFile openapi.json
 
 En Postman, importa `openapi.json` desde **Import > File**. También puedes abrir la URL del JSON desde **Import > Link** mientras el backend está en ejecución. Luego autentícate con `/api/auth/login` y envía el JWT en las operaciones protegidas.
 
+## HATEOAS
+Las respuestas incluyen enlaces en `_links` (formato HAL) usando `EntityModel` y `CollectionModel`; las listas van en `_embedded`. Los ensambladores están en `src/main/java/com/petsalud/backendpetsalud/hateoas/` y solo publican los enlaces que el rol autenticado puede usar. Las creaciones responden `201 Created` con el encabezado `Location`.
+
+Para validar, importa en Postman `PetSalud-HATEOAS.postman_collection.json`, inicia el backend con `GERENTE_EMAIL=gerente@petsalud.cl` y `GERENTE_PASSWORD=ClaveGerente123` (solo para pruebas locales) y ejecuta la colección completa en orden.
+
 ## Matriz de roles
 | Recurso | GERENTE | VETERINARIO | EMPLEADO | CLIENTE |
 |---|---|---|---|---|

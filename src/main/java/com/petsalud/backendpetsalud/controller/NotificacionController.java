@@ -1,5 +1,6 @@
 package com.petsalud.backendpetsalud.controller;
 
+import com.petsalud.backendpetsalud.exception.RecursoNoEncontradoException;
 import com.petsalud.backendpetsalud.entity.Notificacion;
 import com.petsalud.backendpetsalud.security.ResourceAccessGuard;
 import com.petsalud.backendpetsalud.service.NotificacionService;
@@ -17,16 +18,26 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
+import com.petsalud.backendpetsalud.hateoas.NotificacionModelAssembler;
+import org.springframework.hateoas.CollectionModel;
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.IanaLinkRelations;
+
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
+
 @RestController
 @RequestMapping("/api/notificaciones")
 @Tag(name = "Notificaciones", description = "Envío, consulta y administración de notificaciones de usuarios.")
 @SecurityRequirement(name = "bearerAuth")
 @ApiResponses({
-        @ApiResponse(responseCode = "400", description = "Datos inválidos o regla de negocio incumplida."),
-        @ApiResponse(responseCode = "401", description = "Falta un token JWT válido."),
-        @ApiResponse(responseCode = "403", description = "El rol o el usuario no tiene acceso a esta notificación.")
+        @ApiResponse(responseCode = "401", ref = "#/components/responses/NoAutenticado"),
+        @ApiResponse(responseCode = "403", ref = "#/components/responses/SinPermiso")
 })
 public class NotificacionController {
+
+    @Autowired
+    private NotificacionModelAssembler assembler;
 
     @Autowired
     private NotificacionService notificacionService;
@@ -37,8 +48,10 @@ public class NotificacionController {
     @PostMapping("/usuario/{usuarioId}")
     @PreAuthorize("hasRole('GERENTE')")
     @Operation(summary = "Enviar notificación", description = "Crea una notificación para el usuario indicado. Disponible únicamente para GERENTE.")
-    @ApiResponse(responseCode = "200", description = "Notificación creada.")
-    public ResponseEntity<Notificacion> enviarNotificacion(
+    @ApiResponse(responseCode = "201", description = "Notificación creada.")
+    @ApiResponse(responseCode = "400", ref = "#/components/responses/SolicitudInvalida")
+    @ApiResponse(responseCode = "404", ref = "#/components/responses/NoEncontrado")
+    public ResponseEntity<EntityModel<Notificacion>> enviarNotificacion(
             @Parameter(description = "Identificador del usuario destinatario.", example = "1") @PathVariable Long usuarioId,
             @io.swagger.v3.oas.annotations.parameters.RequestBody(
                     description = "Mensaje, tipo, fecha y estado de lectura.",
@@ -46,7 +59,8 @@ public class NotificacionController {
             )
             @RequestBody Notificacion notificacion) {
         Notificacion nuevaNotificacion = notificacionService.enviarNotificacion(usuarioId, notificacion);
-        return ResponseEntity.ok(nuevaNotificacion);
+        EntityModel<Notificacion> model = assembler.toModel(nuevaNotificacion);
+        return ResponseEntity.created(model.getRequiredLink(IanaLinkRelations.SELF).toUri()).body(model);
     }
 
     @GetMapping("/{id}")
@@ -54,35 +68,38 @@ public class NotificacionController {
     @Operation(summary = "Obtener notificación", description = "Consulta una notificación; CLIENTE solo puede consultar las propias.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Notificación encontrada."),
-            @ApiResponse(responseCode = "404", description = "No existe una notificación con ese identificador.")
+            @ApiResponse(responseCode = "404", ref = "#/components/responses/NoEncontrado")
     })
-    public ResponseEntity<Notificacion> obtenerNotificacionPorId(@Parameter(description = "Identificador de la notificación.", example = "1") @PathVariable Long id) {
+    public ResponseEntity<EntityModel<Notificacion>> obtenerNotificacionPorId(@Parameter(description = "Identificador de la notificación.", example = "1") @PathVariable Long id) {
         accessGuard.requireNotificacionAccess(id);
         return notificacionService.obtenerNotificacionPorId(id)
+                .map(assembler::toModel)
                 .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .orElseThrow(() -> new RecursoNoEncontradoException("Notificación no encontrada"));
     }
 
     @GetMapping("/usuario/{usuarioId}")
     @PreAuthorize("hasAnyRole('CLIENTE', 'GERENTE')")
     @Operation(summary = "Listar notificaciones de usuario", description = "CLIENTE solo puede consultar su propia bandeja.")
     @ApiResponse(responseCode = "200", description = "Listado de notificaciones.")
-    public ResponseEntity<List<Notificacion>> listarNotificacionesPorUsuario(@Parameter(description = "Identificador del usuario.", example = "1") @PathVariable Long usuarioId) {
+    public ResponseEntity<CollectionModel<EntityModel<Notificacion>>> listarNotificacionesPorUsuario(@Parameter(description = "Identificador del usuario.", example = "1") @PathVariable Long usuarioId) {
         accessGuard.requireUserAccess(usuarioId);
         Long targetUserId = accessGuard.isCliente() ? accessGuard.currentUserId() : usuarioId;
         List<Notificacion> notificaciones = notificacionService.listarNotificacionesPorUsuario(targetUserId);
-        return ResponseEntity.ok(notificaciones);
+        return ResponseEntity.ok(assembler.toCollectionModel(notificaciones)
+                .add(linkTo(methodOn(NotificacionController.class).listarNotificacionesPorUsuario(usuarioId)).withSelfRel()));
     }
 
     @GetMapping("/usuario/{usuarioId}/no-leidas")
     @PreAuthorize("hasAnyRole('CLIENTE', 'GERENTE')")
     @Operation(summary = "Listar notificaciones no leídas", description = "Devuelve las notificaciones pendientes de lectura del usuario.")
     @ApiResponse(responseCode = "200", description = "Listado de notificaciones no leídas.")
-    public ResponseEntity<List<Notificacion>> listarNotificacionesNoLeidas(@Parameter(description = "Identificador del usuario.", example = "1") @PathVariable Long usuarioId) {
+    public ResponseEntity<CollectionModel<EntityModel<Notificacion>>> listarNotificacionesNoLeidas(@Parameter(description = "Identificador del usuario.", example = "1") @PathVariable Long usuarioId) {
         accessGuard.requireUserAccess(usuarioId);
         Long targetUserId = accessGuard.isCliente() ? accessGuard.currentUserId() : usuarioId;
         List<Notificacion> notificaciones = notificacionService.listarNotificacionesNoLeidas(targetUserId);
-        return ResponseEntity.ok(notificaciones);
+        return ResponseEntity.ok(assembler.toCollectionModel(notificaciones)
+                .add(linkTo(methodOn(NotificacionController.class).listarNotificacionesNoLeidas(usuarioId)).withSelfRel()));
     }
 
     @PutMapping("/{id}/leida")

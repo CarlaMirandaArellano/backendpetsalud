@@ -1,5 +1,6 @@
 package com.petsalud.backendpetsalud.service;
 
+import com.petsalud.backendpetsalud.exception.RecursoNoEncontradoException;
 import com.petsalud.backendpetsalud.entity.Producto;
 import com.petsalud.backendpetsalud.entity.Proveedor;
 import com.petsalud.backendpetsalud.repository.ProductoRepository;
@@ -53,7 +54,7 @@ public class ProveedorServiceImpl implements ProveedorService {
     public Producto asignarProducto(Long proveedorId, Long productoId) {
         Proveedor proveedor = buscarProveedor(proveedorId);
         Producto producto = productoRepository.findById(productoId)
-                .orElseThrow(() -> new IllegalArgumentException("Producto no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Producto no encontrado"));
         producto.setProveedor(proveedor);
         return productoRepository.save(producto);
     }
@@ -76,7 +77,7 @@ public class ProveedorServiceImpl implements ProveedorService {
 
     private Proveedor buscarProveedor(Long id) {
         return proveedorRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Proveedor no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Proveedor no encontrado"));
     }
 
     private boolean estaVacio(String valor) {

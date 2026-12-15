@@ -7,7 +7,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * (sección components) para describir las respuestas 400, 401 y 403.
  * Los 400 los genera GlobalExceptionHandler; los 401 y 403, SecurityErrorWriter (que agrega "ruta").
  */
-@Schema(name = "ErrorResponse", description = "Cuerpo de las respuestas de error 400, 401 y 403.")
+@Schema(name = "ErrorResponse", description = "Cuerpo de las respuestas de error 400, 401, 403 y 404.")
 public record ErrorResponse(
         @Schema(description = "Instante del error en UTC (ISO-8601).", example = "2026-12-08T00:24:41.113Z")
         String timestamp,

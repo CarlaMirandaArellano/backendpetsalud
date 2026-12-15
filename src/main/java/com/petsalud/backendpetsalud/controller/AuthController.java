@@ -13,6 +13,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.hateoas.EntityModel;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -26,6 +27,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 
 /**
  * Endpoints públicos de autenticación:
@@ -57,8 +61,8 @@ public class AuthController {
             content = @Content(examples = @ExampleObject(value = "{\"email\":\"ana@petsalud.cl\",\"password\":\"Clave1234\",\"nombre\":\"Ana\",\"apellido\":\"Pérez\",\"telefono\":\"912345678\",\"direccion\":\"Calle 123\"}"))
     )
     @ApiResponse(responseCode = "201", description = "Cuenta creada correctamente.")
-    @ApiResponse (responseCode = "400", description = "Datos inválidos o correo ya registrado.")
-    public ResponseEntity<UsuarioResponse> registrar(@RequestBody UsuarioRegistroRequest request) {
+    @ApiResponse (responseCode = "400", ref = "#/components/responses/SolicitudInvalida")
+    public ResponseEntity<EntityModel<UsuarioResponse>> registrar(@RequestBody UsuarioRegistroRequest request) {
         Usuario usuario = Usuario.builder()
                 .email(request.email())
                 .password(request.password())
@@ -68,7 +72,8 @@ public class AuthController {
                 .direccion(request.direccion())
                 .build();
         Usuario nuevo = usuarioService.registrarUsuario(usuario);
-        return ResponseEntity.status(HttpStatus.CREATED).body(UsuarioResponse.from(nuevo));
+        return ResponseEntity.status(HttpStatus.CREATED).body(EntityModel.of(UsuarioResponse.from(nuevo),
+                linkTo(methodOn(AuthController.class).login(null)).withRel("login")));
     }
 
     @PostMapping("/login")
@@ -78,7 +83,8 @@ public class AuthController {
             content = @Content(examples = @ExampleObject(value = "{\"email\":\"ana@petsalud.cl\",\"password\":\"Clave1234\"}"))
     )
     @ApiResponse(responseCode = "200", description = "Autenticación correcta; incluye el token Bearer y su vigencia.")
-    @ApiResponse (responseCode = "401", description = "Correo o contraseña incorrectos.")
+    @ApiResponse (responseCode = "401", description = "Correo o contraseña incorrectos.",
+            content = @Content(mediaType = "application/json", schema = @io.swagger.v3.oas.annotations.media.Schema(ref = "#/components/schemas/ErrorResponse")))
     public ResponseEntity<AuthResponse> login(@RequestBody LoginRequest request) {
         if (request == null || request.email() == null || request.password() == null) {
             throw new BadCredentialsException("Credenciales incompletas");

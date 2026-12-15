@@ -1,5 +1,6 @@
 package com.petsalud.backendpetsalud.controller;
 
+import com.petsalud.backendpetsalud.exception.RecursoNoEncontradoException;
 import com.petsalud.backendpetsalud.entity.ExpedienteMedico;
 import com.petsalud.backendpetsalud.security.ResourceAccessGuard;
 import com.petsalud.backendpetsalud.service.ExpedienteMedicoService;
@@ -17,16 +18,26 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
+import com.petsalud.backendpetsalud.hateoas.ExpedienteMedicoModelAssembler;
+import org.springframework.hateoas.CollectionModel;
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.IanaLinkRelations;
+
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
+
 @RestController
 @RequestMapping("/api/expedientes")
 @Tag(name = "Expedientes médicos", description = "Registro y consulta del historial clínico de las mascotas.")
 @SecurityRequirement(name = "bearerAuth")
 @ApiResponses({
-        @ApiResponse(responseCode = "400", description = "Datos inválidos o regla de negocio incumplida."),
-        @ApiResponse(responseCode = "401", description = "Falta un token JWT válido."),
-        @ApiResponse(responseCode = "403", description = "El rol autenticado no tiene permiso para esta operación.")
+        @ApiResponse(responseCode = "401", ref = "#/components/responses/NoAutenticado"),
+        @ApiResponse(responseCode = "403", ref = "#/components/responses/SinPermiso")
 })
 public class ExpedienteMedicoController {
+
+    @Autowired
+    private ExpedienteMedicoModelAssembler assembler;
 
     @Autowired
     private ExpedienteMedicoService expedienteMedicoService;
@@ -37,8 +48,10 @@ public class ExpedienteMedicoController {
     @PostMapping
     @PreAuthorize("hasAnyRole('VETERINARIO', 'GERENTE')")
     @Operation(summary = "Agregar registro médico", description = "Crea un registro clínico. VETERINARIO queda registrado como autor; GERENTE puede indicar el identificador.")
-    @ApiResponse(responseCode = "200", description = "Registro médico creado.")
-    public ResponseEntity<ExpedienteMedico> agregarRegistro(
+    @ApiResponse(responseCode = "201", description = "Registro médico creado.")
+    @ApiResponse(responseCode = "400", ref = "#/components/responses/SolicitudInvalida")
+    @ApiResponse(responseCode = "404", ref = "#/components/responses/NoEncontrado")
+    public ResponseEntity<EntityModel<ExpedienteMedico>> agregarRegistro(
             @Parameter(description = "Identificador de la mascota.", example = "1") @RequestParam Long mascotaId,
             @Parameter(description = "Identificador del veterinario (utilizado por GERENTE).", example = "2") @RequestParam Long veterinarioId,
             @io.swagger.v3.oas.annotations.parameters.RequestBody(
@@ -51,7 +64,17 @@ public class ExpedienteMedicoController {
         registro.setMascota(null);
         registro.setVeterinario(null);
         ExpedienteMedico nuevoRegistro = expedienteMedicoService.agregarRegistro(mascotaId, authorId, registro);
-        return ResponseEntity.ok(nuevoRegistro);
+        EntityModel<ExpedienteMedico> model = assembler.toModel(nuevoRegistro);
+        return ResponseEntity.created(model.getRequiredLink(IanaLinkRelations.SELF).toUri()).body(model);
+    }
+
+    @GetMapping
+    @PreAuthorize("hasAnyRole('EMPLEADO', 'VETERINARIO', 'GERENTE')")
+    @Operation(summary = "Listar todos los expedientes", description = "Devuelve todos los registros médicos con sus enlaces. Disponible para EMPLEADO, VETERINARIO y GERENTE.")
+    @ApiResponse(responseCode = "200", description = "Listado de expedientes.")
+    public ResponseEntity<CollectionModel<EntityModel<ExpedienteMedico>>> listarExpedientes() {
+        return ResponseEntity.ok(assembler.toCollectionModel(expedienteMedicoService.listarRegistros())
+                .add(linkTo(methodOn(ExpedienteMedicoController.class).listarExpedientes()).withSelfRel()));
     }
 
     @GetMapping("/{id}")
@@ -59,21 +82,23 @@ public class ExpedienteMedicoController {
     @Operation(summary = "Obtener registro médico", description = "Busca un registro clínico por identificador.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Registro encontrado."),
-            @ApiResponse(responseCode = "404", description = "No existe un registro con ese identificador.")
+            @ApiResponse(responseCode = "404", ref = "#/components/responses/NoEncontrado")
     })
-    public ResponseEntity<ExpedienteMedico> obtenerRegistroPorId(@Parameter(description = "Identificador del expediente.", example = "1") @PathVariable Long id) {
+    public ResponseEntity<EntityModel<ExpedienteMedico>> obtenerRegistroPorId(@Parameter(description = "Identificador del expediente.", example = "1") @PathVariable Long id) {
         return expedienteMedicoService.obtenerRegistroPorId(id)
+                .map(assembler::toModel)
                 .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .orElseThrow(() -> new RecursoNoEncontradoException("Expediente no encontrado"));
     }
 
     @GetMapping("/mascota/{mascotaId}")
     @PreAuthorize("hasAnyRole('EMPLEADO', 'VETERINARIO', 'GERENTE')")
     @Operation(summary = "Listar registros médicos de mascota", description = "Devuelve el historial clínico asociado a una mascota.")
     @ApiResponse(responseCode = "200", description = "Listado de registros médicos.")
-    public ResponseEntity<List<ExpedienteMedico>> listarRegistrosPorMascota(@Parameter(description = "Identificador de la mascota.", example = "1") @PathVariable Long mascotaId) {
+    public ResponseEntity<CollectionModel<EntityModel<ExpedienteMedico>>> listarRegistrosPorMascota(@Parameter(description = "Identificador de la mascota.", example = "1") @PathVariable Long mascotaId) {
         List<ExpedienteMedico> registros = expedienteMedicoService.listarRegistrosPorMascota(mascotaId);
-        return ResponseEntity.ok(registros);
+        return ResponseEntity.ok(assembler.toCollectionModel(registros)
+                .add(linkTo(methodOn(ExpedienteMedicoController.class).listarRegistrosPorMascota(mascotaId)).withSelfRel()));
     }
 
     @DeleteMapping("/{id}")

@@ -1,5 +1,6 @@
 package com.petsalud.backendpetsalud.controller;
 
+import com.petsalud.backendpetsalud.exception.RecursoNoEncontradoException;
 import com.petsalud.backendpetsalud.dto.CambioRolRequest;
 import com.petsalud.backendpetsalud.dto.UsuarioResponse;
 import com.petsalud.backendpetsalud.entity.Usuario;
@@ -20,16 +21,26 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import com.petsalud.backendpetsalud.hateoas.UsuarioModelAssembler;
+import org.springframework.hateoas.CollectionModel;
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.IanaLinkRelations;
+
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
+
 @RestController
 @RequestMapping("/api/usuarios")
 @Tag(name = "Usuarios", description = "Consulta y administración de cuentas de usuario.")
 @SecurityRequirement(name = "bearerAuth")
 @ApiResponses({
-        @ApiResponse(responseCode = "400", description = "Datos inválidos o rol no permitido."),
-        @ApiResponse(responseCode = "401", description = "Falta un token JWT válido."),
-        @ApiResponse(responseCode = "403", description = "El rol autenticado no tiene permiso para esta operación.")
+        @ApiResponse(responseCode = "401", ref = "#/components/responses/NoAutenticado"),
+        @ApiResponse(responseCode = "403", ref = "#/components/responses/SinPermiso")
 })
 public class UsuarioController {
+
+    @Autowired
+    private UsuarioModelAssembler assembler;
 
     @Autowired
     private UsuarioService usuarioService;
@@ -42,21 +53,24 @@ public class UsuarioController {
     @Operation(summary = "Obtener usuario", description = "CLIENTE puede consultar su propio perfil; GERENTE puede consultar cualquier usuario.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Perfil encontrado."),
-            @ApiResponse(responseCode = "404", description = "No existe un usuario con ese identificador.")
+            @ApiResponse(responseCode = "404", ref = "#/components/responses/NoEncontrado")
     })
-    public ResponseEntity<UsuarioResponse> obtenerUsuarioPorId(@Parameter(description = "Identificador del usuario.", example = "1") @PathVariable Long id) {
+    public ResponseEntity<EntityModel<UsuarioResponse>> obtenerUsuarioPorId(@Parameter(description = "Identificador del usuario.", example = "1") @PathVariable Long id) {
         accessGuard.requireUserAccess(id);
         return usuarioService.obtenerUsuarioPorId(id)
                 .map(UsuarioResponse::from)
+                .map(assembler::toModel)
                 .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('CLIENTE', 'GERENTE')")
     @Operation(summary = "Actualizar usuario", description = "Actualiza el perfil propio de CLIENTE o un perfil administrado por GERENTE.")
     @ApiResponse(responseCode = "200", description = "Perfil actualizado.")
-    public ResponseEntity<UsuarioResponse> actualizarUsuario(
+    @ApiResponse(responseCode = "400", ref = "#/components/responses/SolicitudInvalida")
+    @ApiResponse(responseCode = "404", ref = "#/components/responses/NoEncontrado")
+    public ResponseEntity<EntityModel<UsuarioResponse>> actualizarUsuario(
             @Parameter(description = "Identificador del usuario.", example = "1") @PathVariable Long id,
             @io.swagger.v3.oas.annotations.parameters.RequestBody(
                     description = "Datos del usuario. La contraseña no se devuelve en las respuestas.",
@@ -65,7 +79,7 @@ public class UsuarioController {
             @RequestBody Usuario usuario) {
         accessGuard.requireUserAccess(id);
         Usuario usuarioActualizado = usuarioService.actualizarUsuario(id, usuario);
-        return ResponseEntity.ok(UsuarioResponse.from(usuarioActualizado));
+        return ResponseEntity.ok(assembler.toModel(UsuarioResponse.from(usuarioActualizado)));
     }
 
     @DeleteMapping("/{id}")
@@ -81,9 +95,10 @@ public class UsuarioController {
     @PreAuthorize("hasRole('GERENTE')")
     @Operation(summary = "Listar usuarios", description = "Devuelve los perfiles registrados. Disponible únicamente para GERENTE.")
     @ApiResponse(responseCode = "200", description = "Listado de usuarios.")
-    public ResponseEntity<List<UsuarioResponse>> listarUsuarios() {
+    public ResponseEntity<CollectionModel<EntityModel<UsuarioResponse>>> listarUsuarios() {
         List<Usuario> usuarios = usuarioService.listarUsuarios();
-        return ResponseEntity.ok(usuarios.stream().map(UsuarioResponse::from).toList());
+        return ResponseEntity.ok(assembler.toCollectionModel(usuarios.stream().map(UsuarioResponse::from).toList())
+                .add(linkTo(methodOn(UsuarioController.class).listarUsuarios()).withSelfRel()));
     }
 
     /** Solo GERENTE puede asignar roles (por ejemplo, dar de alta a un EMPLEADO). */
@@ -91,7 +106,9 @@ public class UsuarioController {
     @PreAuthorize("hasRole('GERENTE')")
     @Operation(summary = "Cambiar rol", description = "Asigna un rol a una cuenta. Disponible únicamente para GERENTE.")
     @ApiResponse(responseCode = "200", description = "Rol actualizado.")
-    public ResponseEntity<UsuarioResponse> cambiarRol(
+    @ApiResponse(responseCode = "400", ref = "#/components/responses/SolicitudInvalida")
+    @ApiResponse(responseCode = "404", ref = "#/components/responses/NoEncontrado")
+    public ResponseEntity<EntityModel<UsuarioResponse>> cambiarRol(
             @Parameter(description = "Identificador del usuario.", example = "1") @PathVariable Long id,
             @io.swagger.v3.oas.annotations.parameters.RequestBody(
                     description = "Rol nuevo: CLIENTE, EMPLEADO, VETERINARIO o GERENTE.",
@@ -99,6 +116,6 @@ public class UsuarioController {
             )
             @RequestBody CambioRolRequest request) {
         Usuario actualizado = usuarioService.cambiarRol(id, request.rol());
-        return ResponseEntity.ok(UsuarioResponse.from(actualizado));
+        return ResponseEntity.ok(assembler.toModel(UsuarioResponse.from(actualizado)));
     }
 }

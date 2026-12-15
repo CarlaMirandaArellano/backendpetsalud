@@ -1,5 +1,6 @@
 package com.petsalud.backendpetsalud.service;
 
+import com.petsalud.backendpetsalud.exception.RecursoNoEncontradoException;
 import com.petsalud.backendpetsalud.entity.Producto;
 import com.petsalud.backendpetsalud.entity.Usuario;
 import com.petsalud.backendpetsalud.entity.Venta;
@@ -31,7 +32,7 @@ public class VentaServiceImpl implements VentaService {
     @Transactional
     public Venta realizarVenta(Long usuarioId, List<Long> productosIds) {
         Usuario usuario = usuarioRepository.findById(usuarioId)
-                .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
 
         if (!usuario.tieneDatosObligatoriosCompletos()) {
             throw new IllegalArgumentException("El usuario asociado a la venta tiene datos incompletos");
@@ -40,7 +41,7 @@ public class VentaServiceImpl implements VentaService {
         List<Producto> productos = productoRepository.findAllById(productosIds);
 
         if (productos.size() != productosIds.size()) {
-            throw new IllegalArgumentException("Algunos productos no fueron encontrados");
+            throw new RecursoNoEncontradoException("Algunos productos no fueron encontrados");
         }
 
         for (Producto producto : productos) {

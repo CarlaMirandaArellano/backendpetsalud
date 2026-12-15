@@ -1,5 +1,6 @@
 package com.petsalud.backendpetsalud.entity;
 
+import org.springframework.hateoas.server.core.Relation;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -16,6 +17,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@Relation(collectionRelation = "proveedores", itemRelation = "proveedor")
 public class Proveedor {
 
     @Id

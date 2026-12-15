@@ -1,5 +1,6 @@
 package com.petsalud.backendpetsalud.controller;
 
+import com.petsalud.backendpetsalud.exception.RecursoNoEncontradoException;
 import com.petsalud.backendpetsalud.entity.Recompensa;
 import com.petsalud.backendpetsalud.security.ResourceAccessGuard;
 import com.petsalud.backendpetsalud.service.RecompensaService;
@@ -17,16 +18,26 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
+import com.petsalud.backendpetsalud.hateoas.RecompensaModelAssembler;
+import org.springframework.hateoas.CollectionModel;
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.IanaLinkRelations;
+
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
+
 @RestController
 @RequestMapping("/api/recompensas")
 @Tag(name = "Recompensas", description = "Asignación y consulta de recompensas de clientes.")
 @SecurityRequirement(name = "bearerAuth")
 @ApiResponses({
-        @ApiResponse(responseCode = "400", description = "Datos inválidos o regla de negocio incumplida."),
-        @ApiResponse(responseCode = "401", description = "Falta un token JWT válido."),
-        @ApiResponse(responseCode = "403", description = "El rol o el usuario no tiene acceso a esta recompensa.")
+        @ApiResponse(responseCode = "401", ref = "#/components/responses/NoAutenticado"),
+        @ApiResponse(responseCode = "403", ref = "#/components/responses/SinPermiso")
 })
 public class RecompensaController {
+
+    @Autowired
+    private RecompensaModelAssembler assembler;
 
     @Autowired
     private RecompensaService recompensaService;
@@ -37,8 +48,10 @@ public class RecompensaController {
     @PostMapping("/usuario/{usuarioId}")
     @PreAuthorize("hasRole('GERENTE')")
     @Operation(summary = "Asignar recompensa", description = "Crea una recompensa para un usuario. Disponible únicamente para GERENTE.")
-    @ApiResponse(responseCode = "200", description = "Recompensa creada.")
-    public ResponseEntity<Recompensa> agregarRecompensa(
+    @ApiResponse(responseCode = "201", description = "Recompensa creada.")
+    @ApiResponse(responseCode = "400", ref = "#/components/responses/SolicitudInvalida")
+    @ApiResponse(responseCode = "404", ref = "#/components/responses/NoEncontrado")
+    public ResponseEntity<EntityModel<Recompensa>> agregarRecompensa(
             @Parameter(description = "Identificador del usuario que recibirá la recompensa.", example = "1") @PathVariable Long usuarioId,
             @io.swagger.v3.oas.annotations.parameters.RequestBody(
                     description = "Puntos, descripción y fecha de la recompensa.",
@@ -46,7 +59,8 @@ public class RecompensaController {
             )
             @RequestBody Recompensa recompensa) {
         Recompensa nuevaRecompensa = recompensaService.agregarRecompensa(usuarioId, recompensa);
-        return ResponseEntity.ok(nuevaRecompensa);
+        EntityModel<Recompensa> model = assembler.toModel(nuevaRecompensa);
+        return ResponseEntity.created(model.getRequiredLink(IanaLinkRelations.SELF).toUri()).body(model);
     }
 
     @GetMapping("/{id}")
@@ -54,24 +68,26 @@ public class RecompensaController {
     @Operation(summary = "Obtener recompensa", description = "Consulta una recompensa; CLIENTE solo puede consultar las propias.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Recompensa encontrada."),
-            @ApiResponse(responseCode = "404", description = "No existe una recompensa con ese identificador.")
+            @ApiResponse(responseCode = "404", ref = "#/components/responses/NoEncontrado")
     })
-    public ResponseEntity<Recompensa> obtenerRecompensaPorId(@Parameter(description = "Identificador de la recompensa.", example = "1") @PathVariable Long id) {
+    public ResponseEntity<EntityModel<Recompensa>> obtenerRecompensaPorId(@Parameter(description = "Identificador de la recompensa.", example = "1") @PathVariable Long id) {
         accessGuard.requireRecompensaAccess(id);
         return recompensaService.obtenerRecompensaPorId(id)
+                .map(assembler::toModel)
                 .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .orElseThrow(() -> new RecursoNoEncontradoException("Recompensa no encontrada"));
     }
 
     @GetMapping("/usuario/{usuarioId}")
     @PreAuthorize("hasAnyRole('CLIENTE', 'GERENTE')")
     @Operation(summary = "Listar recompensas de usuario", description = "CLIENTE solo puede consultar su propio historial de recompensas.")
     @ApiResponse(responseCode = "200", description = "Listado de recompensas.")
-    public ResponseEntity<List<Recompensa>> listarRecompensasPorUsuario(@Parameter(description = "Identificador del usuario.", example = "1") @PathVariable Long usuarioId) {
+    public ResponseEntity<CollectionModel<EntityModel<Recompensa>>> listarRecompensasPorUsuario(@Parameter(description = "Identificador del usuario.", example = "1") @PathVariable Long usuarioId) {
         accessGuard.requireUserAccess(usuarioId);
         Long targetUserId = accessGuard.isCliente() ? accessGuard.currentUserId() : usuarioId;
         List<Recompensa> recompensas = recompensaService.listarRecompensasPorUsuario(targetUserId);
-        return ResponseEntity.ok(recompensas);
+        return ResponseEntity.ok(assembler.toCollectionModel(recompensas)
+                .add(linkTo(methodOn(RecompensaController.class).listarRecompensasPorUsuario(usuarioId)).withSelfRel()));
     }
 
     @DeleteMapping("/{id}")

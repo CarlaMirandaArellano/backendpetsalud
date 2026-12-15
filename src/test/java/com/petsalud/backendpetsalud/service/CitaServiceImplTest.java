@@ -319,6 +319,14 @@ class CitaServiceImplTest {
         }
 
         @Test
+        @DisplayName("Lista todas las citas")
+        void listaTodasLasCitas() {
+            when(citaRepository.findAll()).thenReturn(List.of(Cita.builder().id(100L).build()));
+
+            assertEquals(1, citaService.listarCitas().size());
+        }
+
+        @Test
         @DisplayName("Cancelar una cita la elimina del repositorio")
         void cancelarCitaEliminaPorId() {
             // Act

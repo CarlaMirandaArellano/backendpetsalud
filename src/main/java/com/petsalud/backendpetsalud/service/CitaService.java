@@ -8,6 +8,7 @@ import java.util.Optional;
 
 public interface CitaService {
     Cita agendarCita(Long mascotaId, Long veterinarioId, LocalDateTime fechaHora, String motivo);
+    List<Cita> listarCitas();
     Optional<Cita> obtenerCitaPorId(Long id);
     Cita actualizarEstadoCita(Long id, String nuevoEstado);
     void cancelarCita(Long id);

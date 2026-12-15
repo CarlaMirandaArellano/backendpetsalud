@@ -1,10 +1,12 @@
 package com.petsalud.backendpetsalud.dto;
 
+import org.springframework.hateoas.server.core.Relation;
 import com.petsalud.backendpetsalud.entity.Rol;
 import com.petsalud.backendpetsalud.entity.Usuario;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 @Schema(description = "Perfil público de usuario; no incluye la contraseña.")
+@Relation(collectionRelation = "usuarios", itemRelation = "usuario")
 public record UsuarioResponse(
         Long id,
         String email,

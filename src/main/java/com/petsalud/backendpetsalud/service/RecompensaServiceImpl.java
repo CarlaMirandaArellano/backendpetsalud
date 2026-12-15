@@ -1,5 +1,6 @@
 package com.petsalud.backendpetsalud.service;
 
+import com.petsalud.backendpetsalud.exception.RecursoNoEncontradoException;
 import com.petsalud.backendpetsalud.entity.Recompensa;
 import com.petsalud.backendpetsalud.entity.Usuario;
 import com.petsalud.backendpetsalud.repository.RecompensaRepository;
@@ -24,7 +25,7 @@ public class RecompensaServiceImpl implements RecompensaService {
     @Override
     public Recompensa agregarRecompensa(Long usuarioId, Recompensa recompensa) {
         Usuario usuario = usuarioRepository.findById(usuarioId)
-                .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
 
         recompensa.setUsuario(usuario);
         recompensa.setFecha(LocalDateTime.now());

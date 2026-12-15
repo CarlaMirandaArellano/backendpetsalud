@@ -1,5 +1,6 @@
 package com.petsalud.backendpetsalud.service;
 
+import com.petsalud.backendpetsalud.exception.RecursoNoEncontradoException;
 import com.petsalud.backendpetsalud.entity.Usuario;
 import com.petsalud.backendpetsalud.entity.Rol;
 import com.petsalud.backendpetsalud.repository.UsuarioRepository;
@@ -63,7 +64,7 @@ public class UsuarioServiceImpl implements UsuarioService {
             usuario.setDireccion(usuarioActualizado.getDireccion());
             // No actualizar email ni password aquí por seguridad
             return usuarioRepository.save(usuario);
-        }).orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado"));
+        }).orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
     }
 
     @Override
@@ -82,7 +83,7 @@ public class UsuarioServiceImpl implements UsuarioService {
             throw new IllegalArgumentException("Debe indicar un rol: CLIENTE, EMPLEADO, VETERINARIO o GERENTE");
         }
         Usuario usuario = usuarioRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
         usuario.setRol(rol);
         return usuarioRepository.save(usuario);
     }
